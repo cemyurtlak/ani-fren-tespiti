@@ -1,57 +1,37 @@
-# Devam Notları
+# Devam Notları — Öndeki Araç Fren Tespiti
+
+Bu dosya projeyi başka bir sohbette ya da hesapta sürdürecek kişi içindir. Değişiklik yapmadan önce
+README.md, GELISTIRME_GUNLUGU.md ve bu dosyayı okuyun.
 
 ## Çalışma kuralları
-- Her değişiklikten sonra `GELISTIRME_GUNLUGU.md`'ye yeni aşama eklenir (en yeni en üstte);
-  özellik/kullanım değişirse `README.md`, yeni karar veya sorun çıkarsa bu dosya güncellenir.
-- Kod, değişken adları, arayüz ve yorumlar Türkçe.
-- Değişiklikten sonra `node testler.js` çalıştırılır; 20 kontrolün tamamı geçmelidir.
-- **Veri uydurulmaz.** Yapay sinyallerle yapılan deneyler, dosya adlarında ve raporda
-  açıkça "yapay/benzetim" diye işaretlenir. Gerçek araç verisi toplandığında rapordaki
-  kırmızı örnek tablolar gerçek sayılarla değiştirilir.
-- Ani fren denemeleri trafikte yapılmaz; kapalı veya sakin bir alanda, ehliyetli sürücüyle.
+1. Her değişiklikten sonra GELISTIRME_GUNLUGU.md'ye yeni aşamayı en üste ekleyin.
+2. Özellik/kullanım/dosya yapısı değiştiyse README.md'yi güncelleyin.
+3. Yeni karar, sorun ya da fikir çıktıysa bu dosyayı güncelleyin.
+4. Mantık değişince önce `node test/fren_test.js` çalıştırın.
 
 ## Teknik kararlar ve nedenleri
-| Karar | Neden |
-|---|---|
-| Yerçekimi yönü alçak geçiren süzgeçle kestiriliyor | Telefon araçta herhangi bir açıyla durabilir; sabit eksen varsayımı yanlış olur |
-| Süzgeç uyarlamalı (fark > 1,0 m/s² iken donuyor) | Sabit süzgeç uzun frenlemeyi yerçekimi sanıp olayı 1,5 s yerine 0,36 s ölçüyordu |
-| 5 örneklik hareketli ortalama | Yol titreşimini bastırır; tepe değeri çok az düşürür |
-| Sert eşik 3,0 — ani eşik 5,0 m/s² | Alan yazındaki sert fren eşikleriyle uyumlu; Deney 1 ve 3 ile sınandı |
-| En az süre 0,30 s | Kasis/çukur sarsıntıları (0,1 s) elenir (Test 5) |
-| 1,0 s içindeki olaylar birleştirilir | Tek bir frenin iki olay sayılmasını engeller |
-| Hız uydu konumundan (GPS) | Ek donanım gerekmesin; yoksa uygulama yine çalışır |
-| Yayın GitHub Pages (https) | İvmeölçer yalnızca https/localhost'ta çalışır; yerel ağ adresi sürüşte işe yaramaz |
-| Servis çalışanı, ağ öncelikli | Her açılışta yeni sürüm gelsin, ağ yoksa önbellek açılsın |
-| Screen Wake Lock + IndexedDB | Ekran kapanınca ivmeölçer durur; sayfa kapansa da ölçüm kaybolmasın |
-| Algoritma ayrı dosyada, saf fonksiyonlar | Node.js'te test edilebilsin; arayüzden bağımsız olsun |
+- **Tarayıcı tabanlı PWA:** Android ve iPhone'da tek kod. Native uygulama için App Store/Play gerekir.
+- **TensorFlow.js + COCO-SSD lite:** Telefonda çalışacak kadar hafif; ilk açılışta model indirilir.
+- **Tespit ve mantık ayrı:** `fren.js` saf JS, Node'da test edilebiliyor. Kamera/model `app.js`'te.
+- **Fren lambası = kırmızı oran artışı:** Kutunun alt %40'ı. Kırmızı eşik (r>150, r>1.8g, r>1.8b) ilk
+  tahmin; gerçek araçlarda ayarlanmalı.
+- **Yaklaşma = kutu alanı artışı:** Tek kamera gerçek mesafeyi ölçmez; ölçek yerine göreli büyüme kullanılır.
+- **Uyarı, iki sinyalin birlikte görülmesi:** Tek sinyal (sadece fren ya da sadece yaklaşma) uyarı vermez.
+- **Ağ öncelikli service worker:** Güncel sürüm öncelikli; çevrimdışı çalışma için önbellek.
 
 ## Kod haritası
-- `js/algoritma.js`
-  - `alcakGeciren`, `hareketliOrtalama` — süzgeçler
-  - `yatayIvme(ornekler, alfa, dondurmaEsigi, donmusAlfa)` — yerçekimini ayırır (uyarlamalı)
-  - `olaylariBul(ornekler, ayar, hizlar)` — olay listesi
-  - `basarim(bulunan, gercek, tolerans)` — kesinlik, duyarlılık, F1
-  - `VARSAYILAN` — eşikler ve süreler
-- `js/uygulama.js` — `ivmeGeldi`, `konumGeldi`, `ciz`, `listeYenile`, `indir`, benzetim kipi
-- `testler.js` — `sinyalUret` ile yapay sinyal; 10 başlık altında 20 kontrol
-- `deneyler.js` — Deney 1 (şiddet), 2 (gürültü), 3 (eşik), 4 (süzgeç), 5 (eğim)
+- `js/fren.js`: `anaAracSec` (ana şerit aracı), `FrenIzleyici.kare` (yaklaşma + fren + bekleme),
+  `kirmiziOrani` (kutu altındaki kırmızı oranı).
+- `js/app.js`: kamera açma, model yükleme, döngü (`dongu`), çizim, uyarı (ses/titreşim/ekran), CSV.
 
-## Bilinen sorunlar ve eksikler
-1. **Gerçek yol denemesi yapılmadı.** Projenin en önemli eksiği budur. Uygulama artık yayınlanabilir hâle geldi; deneme
-   telefonda, yayın bağlantısından yapılmalı.
-2. Yapay gürültü beyaz gürültüdür; gerçek yol titreşimi düşük frekanslı bileşen içerir ve
-   yanlış alarm üretebilir. Deney 2'nin sonucu bu nedenle iyimser olabilir.
-3. Örnekleme hızı tarayıcıya ve cihaza göre değişir (genellikle 50–60 Hz). Uygulama ölçüm
-   sonunda gerçek örnekleme hızını yazar; rapora bu değer yazılmalıdır.
-4. Yanal ivme (keskin viraj) ile boyuna ivme (fren) birbirinden ayrılmıyor; ikisi de yatay
-   ivme büyüklüğüne giriyor. Ayrıştırma için hareket yönünün kestirilmesi gerekir.
-5. Konum verisi tünelde kesilir; hız düşüşü o olaylarda boş kalır.
+## Bilinen sorunlar / riskler
+- Kırmızı eşik gece, yağmur ve kırmızı araçlarda yanılabilir.
+- Telefonda kare hızı düşük olabilir; model yükleme süresi ölçülmedi.
+- iPhone'da sesli uyarı kullanıcı etkileşimi sonrası çalışır; Başlat düğmesi bunu sağlar.
+- Yan şeritte ya da karşıdan gelen araçlar ana şerit filtresiyle elenir ama her yol geometrisinde doğru değildir.
 
 ## Sonraki adımlar
-1. **Gerçek sürüş verisi toplama.** Ehliyetli bir sürücüyle, kapalı/sakin bir alanda planlı
-   denemeler: hafif fren, orta fren, sert fren, kasis, keskin viraj — her biri en az 10 tekrar.
-   Her denemede gözlemci olayın saatini not eder (gerçek etiket).
-2. Toplanan kayıtları benzetim kipinde çözümleyip `basarim()` ile kesinlik ve duyarlılık hesaplama.
-3. Eşik taramasını gerçek veriyle tekrarlayıp en iyi eşiği belirleme.
-4. Viraj / fren ayrımı için hareket yönü kestirimi eklemek.
-5. Raporun kırmızı bölümlerini gerçek sayılarla değiştirmek.
+1. Gerçek telefonda (Android + iPhone) kamera, kare hızı ve model yükleme süresini ölç.
+2. Fren lambası eşiklerini kayıtlı kısa videolarla ayarla (CSV çıktısı ile).
+3. Sesli uyarının iPhone'da çalıştığını doğrula.
+4. GitHub Pages'e yükle ve öğrencilere bağlantıyı ver.
