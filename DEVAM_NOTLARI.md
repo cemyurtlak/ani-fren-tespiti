@@ -43,6 +43,8 @@ README.md, GELISTIRME_GUNLUGU.md ve bu dosyayı okuyun.
 - Yan şeritte ya da karşıdan gelen araçlar ana şerit filtresiyle elenir ama her yol geometrisinde doğru değildir.
 
 ## Sonraki adımlar
+0. Saha testinden sonra rapordaki kırmızı Tablo 6 ve Tablo 7 gerçek verilerle değiştirilmeli, H1–H4 sonuçları
+   Sonuç ve Tartışma bölümüne yazılmalı. 2204-A son başvuru: 4 Ocak 2027, 17:30.
 1. Gerçek telefonda (Android + iPhone) kamera, kare hızı ve model yükleme süresini ölç.
 2. Fren lambası eşiklerini kayıtlı kısa videolarla ayarla (CSV çıktısı ile).
 3. Sesli uyarının iPhone'da çalıştığını doğrula.

@@ -1,5 +1,14 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 4 — Proje raporu (kamera tabanlı) yeniden yazıldı (21 Aralık 2026)
+- İstek: Eski ivmeölçer raporu yerine kamera tabanlı projenin raporunun komple yazılması.
+- Yapılanlar: `Proje_Raporu.docx/.pdf` (14 sayfa, 2204-A şablon sırası, Times New Roman 12, 2,5 cm). Özet 230 kelime,
+  24 doğrulanmış APA kaynak, 3 şekil (akış şeması, TTC grafiği, uçtan uca test ekranı), 7 tablo. Kod incelemesi,
+  17 birim testi ve tarayıcı testi gerçek bulgu; telefon başarımı (Tablo 6) ve saha testi (Tablo 7) kırmızı
+  "örnek veridir" uyarılı. Danışman adı kırmızı yer tutucu.
+- Değişen dosyalar: Proje_Raporu.docx, Proje_Raporu.pdf (yalnızca bilgisayardaki proje klasöründe; depoda yok).
+- Test durumu: PDF'e dönüştürülüp sayfa sayısı ve görünüm kontrol edildi.
+
 ## Aşama 3 — Baştan kod incelemesi ve hata düzeltmeleri (21 Aralık 2026)
 - İstek: Yazılımın baştan kontrol edilmesi; bulunan hata ve eksiklerin düzeltilmesi.
 - Bulunan hatalar ve yapılanlar:
