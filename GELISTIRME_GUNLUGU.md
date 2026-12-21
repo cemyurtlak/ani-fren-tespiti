@@ -1,5 +1,36 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 3 — Baştan kod incelemesi ve hata düzeltmeleri (21 Aralık 2026)
+- İstek: Yazılımın baştan kontrol edilmesi; bulunan hata ve eksiklerin düzeltilmesi.
+- Bulunan hatalar ve yapılanlar:
+  - **Fren lambası yanlış bölgede aranıyordu** (kutunun alt %40'ı = tampon/plaka/tekerlek). Lamba bandı
+    kutu yüksekliğinin %15–%75'i yapıldı (`bantUst`, `bantAlt`). Uygulamada bant kırmızı çerçeveyle çiziliyor.
+  - **`birlesmePenceresi` kullanılmıyordu**; yaklaşma ve fren aynı karede olmak zorundaydı. Gerçekte lamba
+    önce yanar, mesafe sonra kapanır. Artık 1,5 sn pencere içinde birlikte görülmesi yeterli.
+  - **Tek karelik tespit kaybı geçmişi sıfırlıyordu.** 0,5 sn tolerans eklendi.
+  - **Hedef değişimi denetlenmiyordu** (araya giren araç sahte yaklaşma). IoU < 0,2 ise ölçüm sıfırlanıyor.
+  - Kutu alanı son 3 karenin medyanıyla yumuşatıldı; olaylara TTC (çarpışmaya kalan süre) ve `frenOnce` eklendi.
+  - **iPhone'da ses:** her uyarıda yeni AudioContext açılıyordu (iOS dokunuşsuz sesi engeller). Ses bağlamı
+    ve konuşma motoru Başlat dokunuşunda bir kez açılıyor.
+  - Kayıt kuyruğu: eşzamanlı gönderim kilidi (çift kayıt/kayıp önlendi), hafıza dolunca önce eski
+    görüntüler atılıyor, açılışta bekleyen kayıtlar gönderiliyor, kayda olay zamanı ve kimlik (id) eklendi.
+  - Service worker POST isteklerini önbelleğe almaya çalışıyordu (hata); yalnızca GET ve bilinen kaynaklar
+    ele alınıyor. Önbellek `onfren-v3`.
+  - "Ana ekrana ekle" önerisi engellenip kullanılmıyordu; düğme eklendi. Manifest yönü `any`.
+  - CSV: Türkçe Excel için ondalık virgül, UTF-8 BOM, zaman/grup/TTC sütunları.
+  - Durdur: kamera ve çizim temizleniyor; yeniden Başlat'ta iki döngü çalışması engellendi; kamera izni
+    hataları Türkçe açıklanıyor.
+  - Apps Script: Sheets'e olayın gerçek zamanı, `ttc_sn` ve `fren_once` sütunları; aynı kayıt tekrar
+    gelirse yazılmıyor (CacheService); görüntüler herkese açık paylaşılmıyor. 2 numaralı sürüm olarak
+    aynı adrese dağıtıldı.
+- Değişen dosyalar: js/fren.js, js/app.js, js/kayit.js, sw.js, index.html, manifest.webmanifest,
+  apps-script/Code.gs, test/fren_test.js, README.md, DEVAM_NOTLARI.md.
+- Test durumu: `node test/fren_test.js` 17/17 geçti (eski kod yeni gerçekçi senaryolarda başarısızdı:
+  lamba önce yanınca 0 uyarı, tek kare kayıpta 0 uyarı, lamba bandında kırmızı oranı 0). Başsız Chrome'da
+  sahte kamera videosu ile uçtan uca test: uyarı, kayıt gönderimi, CSV ve durdurma çalıştı, JS hatası yok.
+  Gerçek COCO-SSD modeli tarayıcıda yüklendi ve çalıştı (WebGL). Apps Script: GET çalışıyor, yanlış
+  anahtar reddediliyor. Gerçek telefon ve gerçek araç testi hâlâ yapılmadı.
+
 ## Aşama 2 — Otomatik kayıt (Google Sheets + Drive)
 - İstek: Olayların ve ekran görüntülerinin otomatik olarak Google Sheets ve Drive'a gönderilmesi.
 - Yapılanlar: `apps-script/Code.gs` (Sheets satırı + Drive görüntü dosyası, `kurulum()` ile tek seferde oluşturma, token kontrolü); `js/kayit.js` (olay ve alarm anı kare görüntüsü gönderimi, çevrimdışı kuyruk); `js/config.js` (KAYIT_URL, KAYIT_TOKEN); grup adı alanı; service worker `onfren-v2`.

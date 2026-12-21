@@ -26,6 +26,8 @@
            background: #2f6fed; color: #fff; }
   button.ikincil { background: #2a3550; }
   button:disabled { opacity: .5; }
+  button[hidden] { display: none; }
+  input { box-sizing: border-box; border-radius: 8px; border: 1px solid #2a3550; background: #0b1120; color: #e8edf7; }
   .kutu { background: #141d35; border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 14px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   td, th { border-bottom: 1px solid #2a3550; padding: 4px; text-align: left; }
@@ -39,18 +41,23 @@
     <canvas id="tuval"></canvas>
   </div>
   <div class="durum" id="durum">Hazır. Telefonu sabitleyip "Başlat" düğmesine basın.</div>
-  <input id="grup" placeholder="Grup adı (ör. 9B-1)" style="width:100%;padding:10px;margin:6px 0;box-sizing:border-box;">
+  <label for="grup" style="font-size:13px;opacity:.8;">Grup adı (isteğe bağlı; kayıtları ayırmak için)</label>
+  <input id="grup" placeholder="ör. 9B-1" autocomplete="off" style="width:100%;padding:10px;margin:4px 0 6px;font-size:16px;">
   <button id="baslat">Başlat</button>
   <button id="durdur" class="ikincil" disabled>Durdur</button>
+  <button id="kur" class="ikincil" hidden>Ana ekrana ekle</button>
   <div class="kutu">
     <b>Olaylar</b>
-    <table><thead><tr><th>Saat (sn)</th><th>Yaklaşma</th><th>Kırmızı artış</th></tr></thead>
-    <tbody id="olaylar"><tr><td colspan="3">Henüz olay yok</td></tr></tbody></table>
+    <table><thead><tr><th>Saat (sn)</th><th>Yaklaşma</th><th>Kırmızı artış</th><th>TTC (sn)</th></tr></thead>
+    <tbody id="olaylar"><tr><td colspan="4">Henüz olay yok</td></tr></tbody></table>
     <button id="indir" class="ikincil" disabled>Olayları indir (CSV)</button>
   </div>
   <div class="kutu" id="notlar" style="font-size:12px; opacity:.8;">
-    Model ilk açılışta internetten yüklenir. Ölçüm sırasında ekran açık kalır. Uygulama bir uyarı
-    sesi çalar ve ekranı kırmızıya boyar; bu, olası ani fren anlamına gelir, kesin bir ölçüm değildir.
+    Telefonu ön cama sabitleyin; kamera yola baksın. Model ilk açılışta internetten yüklenir, sonra
+    çevrimdışı da çalışır. Ölçüm sırasında ekran açık kalır. Sarı kutu takip edilen araç, kırmızı çerçeve
+    fren lambalarının arandığı banttır. Uyarı (ses, konuşma, kırmızı ekran, titreşim) olası ani fren
+    anlamına gelir, kesin bir ölçüm değildir. Sürerken ekrana bakmayın. TTC: kutu büyümesinden tahmin
+    edilen çarpışmaya kalan süre. iPhone'da ana ekrana eklemek için Safari'de Paylaş &gt; Ana Ekrana Ekle.
   </div>
 </main>
 <div class="uyari" id="uyariEkrani">DİKKAT! ÖNDEKİ ARAÇ FREN YAPIYOR</div>
@@ -63,8 +70,6 @@
 <script src="js/app.js"></script>
 <script>
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-  let istem;
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); istem = e; });
 </script>
 </body>
 </html>

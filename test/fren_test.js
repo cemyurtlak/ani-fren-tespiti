@@ -1,11 +1,11 @@
-const { FrenIzleyici, anaAracSec } = require('../js/fren.js');
+const { FrenIzleyici, anaAracSec, kirmiziOrani, iou, ttcHesapla } = require('../js/fren.js');
 let gecen = 0, kalan = 0;
 function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞARISIZ:', ad); } }
 
 // Senaryo 1: araç yaklaşıyor, 2 sn'de fren lambası yanıyor -> tek uyarı
 {
   const iz = new FrenIzleyici();
-  let uyarilar = [];
+  const uyarilar = [];
   for (let k = 0; k < 60; k++) {
     const t = k / 15;                       // 15 fps, 4 sn
     const w = 100 + k * 2;                  // kutu büyüyor (yaklaşıyor)
@@ -14,6 +14,7 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
     if (o) uyarilar.push(o);
   }
   ok('yaklaşma+fren tek uyarı üretir', uyarilar.length === 1);
+  ok('olay TTC içerir', uyarilar[0] && uyarilar[0].ttc > 0);
 }
 
 // Senaryo 2: araç sabit mesafede, fren lambası yanıyor -> uyarı yok (yaklaşma yok)
@@ -22,8 +23,7 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   let n = 0;
   for (let k = 0; k < 60; k++) {
     const t = k / 15;
-    const o = iz.kare(t, { kutu: [300, 200, 150, 120] }, t >= 2 && t < 2.8 ? 0.25 : 0.01);
-    if (o) n++;
+    if (iz.kare(t, { kutu: [300, 200, 150, 120] }, t >= 2 && t < 2.8 ? 0.25 : 0.01)) n++;
   }
   ok('sabit mesafede fren lambası tek başına uyarı vermez', n === 0);
 }
@@ -34,8 +34,7 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   let n = 0;
   for (let k = 0; k < 60; k++) {
     const t = k / 15;
-    const o = iz.kare(t, { kutu: [300, 200, 100 + k * 2, (100 + k * 2) * 0.8] }, 0.01);
-    if (o) n++;
+    if (iz.kare(t, { kutu: [300, 200, 100 + k * 2, (100 + k * 2) * 0.8] }, 0.01)) n++;
   }
   ok('fren yokken yaklaşma uyarı vermez', n === 0);
 }
@@ -46,8 +45,7 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   let n = 0;
   for (let k = 0; k < 60; k++) {
     const t = k / 15;
-    const o = iz.kare(t, { kutu: [300, 200, 100 + k * 2, (100 + k * 2) * 0.8] }, k === 30 ? 0.4 : 0.01);
-    if (o) n++;
+    if (iz.kare(t, { kutu: [300, 200, 100 + k * 2, (100 + k * 2) * 0.8] }, k === 30 ? 0.4 : 0.01)) n++;
   }
   ok('tek karelik parıltı uyarı vermez', n === 0);
 }
@@ -59,11 +57,61 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   for (let k = 0; k < 120; k++) {
     const t = k / 15;
     const w = 100 + k * 1.5;
-    const kirmizi = (k % 30) < 6 ? 0.25 : 0.01;  // 0.4 sn'de bir fren
-    const o = iz.kare(t, { kutu: [300, 200, w, w * 0.8] }, kirmizi);
-    if (o) n++;
+    const kirmizi = (k % 30) < 6 ? 0.25 : 0.01;
+    if (iz.kare(t, { kutu: [300, 200, w, w * 0.8] }, kirmizi)) n++;
   }
   ok('bekleme süresi uyarıları sınırlar', n >= 1 && n <= 3);
+}
+
+// Senaryo 6: gerçekçi sıra — fren lambası ÖNCE yanar, mesafe SONRA kapanır -> uyarı
+{
+  const iz = new FrenIzleyici();
+  const uyarilar = [];
+  for (let k = 0; k < 75; k++) {
+    const t = k / 15;
+    // 0–1.5 sn sabit mesafe, 1.5 sn'den sonra kutu büyümeye başlar
+    const w = t < 1.5 ? 120 : 120 + (t - 1.5) * 60;
+    const kirmizi = t >= 1.0 && t < 1.5 ? 0.25 : 0.01;   // lamba 1.0–1.5 sn arası "yeni yandı"
+    const o = iz.kare(t, { kutu: [300, 200, w, w * 0.8] }, kirmizi);
+    if (o) uyarilar.push(o);
+  }
+  ok('fren lambası yaklaşmadan önce yanınca uyarı verilir', uyarilar.length === 1);
+  ok('olay fren lambasının önce görüldüğünü kaydeder', uyarilar[0] && uyarilar[0].frenOnce === true);
+}
+
+// Senaryo 7: tek karelik tespit kaybı ölçümü sıfırlamaz
+{
+  const iz = new FrenIzleyici();
+  let n = 0;
+  for (let k = 0; k < 60; k++) {
+    const t = k / 15;
+    const w = 100 + k * 2;
+    const kirmizi = t >= 2.0 && t < 2.8 ? 0.25 : 0.01;
+    const arac = k === 31 ? null : { kutu: [300, 200, w, w * 0.8] };   // fren anında bir kare kayıp
+    if (iz.kare(t, arac, kirmizi)) n++;
+  }
+  ok('tek karelik kayıp uyarıyı engellemez', n === 1);
+}
+
+// Senaryo 8: uzun kayıp geçmişi sıfırlar
+{
+  const iz = new FrenIzleyici();
+  for (let k = 0; k < 15; k++) iz.kare(k / 15, { kutu: [300, 200, 120, 96] }, 0.01);
+  iz.kare(2.0, null, 0);   // 1 sn kayıp
+  ok('uzun kayıp geçmişi sıfırlar', iz.gecmis.length === 0);
+}
+
+// Senaryo 9: araya başka araç girerse (kutu başka yerde ve büyük) sahte yaklaşma sayılmaz
+{
+  const iz = new FrenIzleyici();
+  let n = 0;
+  for (let k = 0; k < 60; k++) {
+    const t = k / 15;
+    const arac = k < 30 ? { kutu: [500, 250, 100, 80] } : { kutu: [150, 150, 400, 320] };
+    const kirmizi = k >= 30 ? 0.25 : 0.01;    // yeni aracın lambaları zaten yanık
+    if (iz.kare(t, arac, kirmizi)) n++;
+  }
+  ok('hedef değişimi sahte uyarı üretmez', n === 0);
 }
 
 // Ana araç seçimi: yan şeritteki büyük araç yerine merkezdeki seçilir
@@ -75,6 +123,29 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   ], 1280, 720);
   ok('ana şerit aracı seçilir', t && t.kutu[0] === 600);
 }
+
+// Lamba bandı: kutunun üst-ortasındaki kırmızı sayılır, en alttaki (tampon/plaka) sayılmaz
+{
+  const G = 100, Y = 100;
+  function resim(satirlar) {
+    const d = new Uint8ClampedArray(G * Y * 4);
+    for (let j = 0; j < Y; j++) for (let i = 0; i < G; i++) {
+      const p = (j * G + i) * 4;
+      const kirmizi = satirlar(j);
+      d[p] = kirmizi ? 230 : 60; d[p + 1] = kirmizi ? 30 : 60; d[p + 2] = kirmizi ? 30 : 60; d[p + 3] = 255;
+    }
+    return d;
+  }
+  const lamba = resim(j => j >= 35 && j < 45);   // kutu yüksekliğinin %35–45'i
+  const tampon = resim(j => j >= 88);            // en alt %12
+  ok('lamba bandındaki kırmızı ölçülür', kirmiziOrani(lamba, G, [0, 0, 100, 100], Y) > 0.1);
+  ok('tampon bölgesindeki kırmızı ölçülmez', kirmiziOrani(tampon, G, [0, 0, 100, 100], Y) === 0);
+}
+
+// Yardımcılar
+ok('IoU aynı kutu = 1', Math.abs(iou([0, 0, 10, 10], [0, 0, 10, 10]) - 1) < 1e-9);
+ok('IoU ayrık kutu = 0', iou([0, 0, 10, 10], [20, 20, 5, 5]) === 0);
+ok('TTC: 1 sn\'de %21 alan artışı ≈ 11 sn', Math.abs(ttcHesapla(1.21, 1) - 11) < 0.01);
 
 console.log(`geçen: ${gecen}, kalan: ${kalan}`);
 process.exit(kalan ? 1 : 0);

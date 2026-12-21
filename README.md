@@ -11,9 +11,11 @@ web uygulaması (PWA). Android ve iPhone'da tarayıcıdan çalışır.
 ## Kullanım
 1. Telefonu ön cama, öndeki araç görünecek şekilde sabitleyin.
 2. Araç hareket etmeden **Başlat**'a basın (kamera izni istenir).
-3. Sistem öndeki aracı bulunca kutusunu sarı çerçeveyle gösterir.
-4. Öndeki araç yaklaşırken fren lambası yanarsa ekran kırmızıya döner ve sesli uyarı verilir.
-5. Bitince **Durdur**, olayları **CSV** olarak indirin.
+3. Sistem öndeki aracı bulunca kutusunu sarı çerçeveyle, fren lambalarının arandığı bandı kırmızı çerçeveyle gösterir.
+4. Öndeki aracın fren lambası yanar ve araç yaklaşırsa (1,5 sn içinde ikisi birlikte) ekran kırmızıya döner,
+   bip sesi, sesli uyarı ve titreşim verilir.
+5. Bitince **Durdur**, olayları **CSV** olarak indirin (Türkçe Excel uyumlu: `;` ayırıcı, ondalık virgül).
+6. **Grup adı** isteğe bağlıdır; kayıtları sınıf/grup bazında ayırmaya yarar. Boş bırakılabilir.
 
 **Güvenlik:** Telefona sürüş sırasında bakılmaz. Testler güvenli bir alanda, sürücü dışında biri
 telefonu tutarak yapılır. Uyarı "olası ani fren" anlamına gelir; kesin ölçüm değildir.
@@ -21,17 +23,24 @@ telefonu tutarak yapılır. Uyarı "olası ani fren" anlamına gelir; kesin öl�
 ## Nasıl çalışır
 1. **Tespit:** TensorFlow.js + COCO-SSD (lite_mobilenet_v2) her karede araçları bulur.
 2. **Ana şerit:** Görüntünün ortasındaki en büyük araç seçilir (yan şeritler alınmaz).
-3. **Yaklaşma:** Kutunun alanı son 1 saniyede en az %20 büyürse araç yaklaşıyor sayılır.
-4. **Fren lambası:** Kutunun alt kısmındaki parlak kırmızı piksel oranı, son 0,3–1,5 saniyedeki
-   tabana göre belirgin artarsa fren sayılır (en az 2 ardışık kare).
-5. **Uyarı:** Yaklaşma ve fren aynı anda görülürse uyarı verilir; iki uyarı arası en az 3 saniye.
+3. **Takip:** Ardışık kutular örtüşmüyorsa (IoU < 0,2) başka araca geçilmiş sayılır ve ölçüm sıfırlanır.
+   0,5 saniyeden kısa tespit kayıpları ölçümü bozmaz.
+4. **Yaklaşma:** Son 3 karenin medyanıyla yumuşatılmış kutu alanı son 1 saniyede en az %20 büyürse
+   araç yaklaşıyor sayılır. Büyümeden çarpışmaya kalan süre (TTC) de tahmin edilir.
+5. **Fren lambası:** Kutu yüksekliğinin %15–%75 bandındaki parlak kırmızı piksel oranı, son 0,3–1,5
+   saniyedeki tabana göre en az 0,08 artarsa (en az 2 ardışık kare) fren sayılır.
+6. **Uyarı:** Yaklaşma ve fren 1,5 saniyelik pencere içinde birlikte görülürse uyarı verilir
+   (gerçekte lamba önce yanar, mesafe sonra kapanır); iki uyarı arası en az 3 saniye.
 
 ## Dosya yapısı
 ```
-OnFrenUyari/
+ani-fren-tespiti/
 ├─ index.html               arayüz
 ├─ js/fren.js               tespit mantığı (saf JS, test edilebilir)
-├─ js/app.js                kamera, model, çizim, uyarı, kayıt
+├─ js/app.js                kamera, model, çizim, uyarı, CSV
+├─ js/kayit.js              Sheets/Drive'a gönderim, çevrimdışı kuyruk
+├─ js/config.js             KAYIT_URL ve KAYIT_TOKEN
+├─ apps-script/Code.gs      Google Apps Script kayıt alıcısı
 ├─ sw.js                    çevrimdışı önbellek (ağ öncelikli)
 ├─ manifest.webmanifest     ana ekrana ekleme bilgisi
 ├─ test/fren_test.js        mantık testleri (node test/fren_test.js)
@@ -43,11 +52,16 @@ OnFrenUyari/
 ```
 node test/fren_test.js
 ```
-Mantık testleri: yaklaşma + fren → uyarı; sabit mesafede fren → uyarı yok; fren yok → uyarı yok;
-tek karelik parıltı → uyarı yok; bekleme süresi; ana şerit seçimi.
+17 mantık testi: yaklaşma + fren → uyarı; fren lambası önce, yaklaşma sonra → uyarı; sabit mesafede
+fren → uyarı yok; fren yok → uyarı yok; tek karelik parıltı → uyarı yok; bekleme süresi; tek karelik
+tespit kaybı ölçümü bozmaz; uzun kayıp sıfırlar; araya giren araç sahte uyarı üretmez; ana şerit seçimi;
+lamba bandı (tampon bölgesi sayılmaz); IoU ve TTC hesapları.
 
 ## Otomatik kayıt (Google Sheets + Drive)
 1. `apps-script/Code.gs` içeriğini script.google.com'da yeni projeye yapıştırın.
 2. `kurulum` fonksiyonunu bir kez çalıştırın; izinleri onaylayın. Günlükte Sheets ve Drive klasörü adresleri ile `KAYIT_TOKEN` görünür.
 3. Dağıt > Yeni dağıtım > Web uygulaması (Yürüten: Ben, Erişim: Herkes). Verilen URL'yi ve token'ı `js/config.js` içine yazın.
 4. Kayıt boş bırakılırsa uygulama yalnızca telefonda çalışır ve CSV indirilebilir.
+5. Sheets sütunları: zaman (olayın gerçek zamanı), grup, saat_sn, yaklasma_orani, kirmizi_artis, alan_px,
+   kirmizi_orani, goruntu_link, ttc_sn, fren_once. Görüntüler herkese açık paylaşılmaz (plaka içerebilir).
+6. Kod değişince: Dağıt > Dağıtımları yönet > kalem > Sürüm: Yeni sürüm > Dağıt (adres değişmez).
