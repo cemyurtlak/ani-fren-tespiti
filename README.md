@@ -45,3 +45,9 @@ node test/fren_test.js
 ```
 Mantık testleri: yaklaşma + fren → uyarı; sabit mesafede fren → uyarı yok; fren yok → uyarı yok;
 tek karelik parıltı → uyarı yok; bekleme süresi; ana şerit seçimi.
+
+## Otomatik kayıt (Google Sheets + Drive)
+1. `apps-script/Code.gs` içeriğini script.google.com'da yeni projeye yapıştırın.
+2. `kurulum` fonksiyonunu bir kez çalıştırın; izinleri onaylayın. Günlükte Sheets ve Drive klasörü adresleri ile `KAYIT_TOKEN` görünür.
+3. Dağıt > Yeni dağıtım > Web uygulaması (Yürüten: Ben, Erişim: Herkes). Verilen URL'yi ve token'ı `js/config.js` içine yazın.
+4. Kayıt boş bırakılırsa uygulama yalnızca telefonda çalışır ve CSV indirilebilir.

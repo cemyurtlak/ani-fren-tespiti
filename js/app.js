@@ -11,6 +11,9 @@
   const indirBtn = document.getElementById('indir');
   const uyariEkrani = document.getElementById('uyariEkrani');
   const olayTablosu = document.getElementById('olaylar');
+  const grupEl = document.getElementById('grup');
+  grupEl.value = localStorage.getItem('fren-grup') || '';
+  grupEl.addEventListener('change', () => localStorage.setItem('fren-grup', grupEl.value.trim()));
 
   const KUCUK_GEN = 320;     // analiz için küçük kare genişliği
   let model = null, akis = null, calisiyor = false, izleyici = null;
@@ -45,6 +48,7 @@
 
   function olayEkle(o) {
     olaylar.push(o);
+    if (window.FrenKayit) window.FrenKayit.olayKaydet(o, grupEl.value.trim(), video);
     if (olaylar.length === 1) olayTablosu.innerHTML = '';
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${o.t.toFixed(1)}</td><td>x${o.oran}</td><td>${o.kirmiziArtis}</td>`;
