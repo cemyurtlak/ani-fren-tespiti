@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ani Fren Tespit Uygulaması</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<meta name="theme-color" content="#141d35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ani Fren">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Tahoma, sans-serif; background: #0e1424; color: #eaf0ff; }
+header { padding: 14px 16px; background: #141d35; border-bottom: 1px solid #263355; }
+h1 { font-size: 18px; margin: 0; }
+main { padding: 14px 16px 80px; max-width: 760px; margin: 0 auto; }
+.kutu { background: #141d35; border: 1px solid #263355; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+.buyuk { font-size: 46px; font-weight: 700; letter-spacing: -1px; }
+.etiket { font-size: 12px; color: #93a4cc; text-transform: uppercase; letter-spacing: .6px; }
+button { font: inherit; padding: 10px 16px; border-radius: 10px; border: 1px solid #2f3f6d;
+  background: #1c2950; color: #eaf0ff; cursor: pointer; margin: 4px 6px 4px 0; }
+button.ana { background: #2563eb; border-color: #2563eb; }
+button.dur { background: #b91c1c; border-color: #b91c1c; }
+input, select { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid #2f3f6d;
+  background: #0f1730; color: #eaf0ff; width: 90px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+th, td { padding: 6px 4px; border-bottom: 1px solid #22304f; text-align: left; }
+th { color: #93a4cc; font-weight: 600; font-size: 12px; }
+.ani { color: #ff8585; font-weight: 700; }
+.sert { color: #ffcf6b; font-weight: 600; }
+canvas { width: 100%; height: 160px; background: #0b1120; border-radius: 10px; display: block; }
+.kucuk { font-size: 12px; color: #93a4cc; line-height: 1.5; }
+.uyari { background: #3a1212; border-color: #7f1d1d; }
+#yukle { display: none; background: #14532d; border-color: #166534; }
+#yuklemeNotu { display: none; }
+#durum { font-size: 14px; color: #8ff0b0; }
+</style>
+</head>
+<body>
+<header><h1>Ani Fren ve Sert Yavaşlama Tespit Uygulaması</h1></header>
+<main>
+<div class="kutu" id="yukle">
+  <p class="kucuk"><b>Uygulamayı telefona kurun:</b> Her açılışta güncel sürüm yüklenir. Kurduktan sonra
+  ana ekrandan açılır ve internet olmadan da çalışır.</p>
+  <button id="yukleDugme" class="ana">Uygulamayı yükle</button>
+</div>
+<div class="kutu" id="yuklemeNotu">
+  <p class="kucuk"><b>iPhone'da:</b> Safari'de alttaki paylaş düğmesine (kare ve ok) basın, <b>Ana Ekrana Ekle</b>'yi seçin.</p>
+</div>
+
+<div class="kutu">
+  <div class="etiket">Anlık yatay ivme</div>
+  <div class="buyuk"><span id="ivme">0,00</span> <span style="font-size:20px">m/s²</span></div>
+  <canvas id="grafik" width="720" height="160"></canvas>
+  <div id="durum">Hazır</div>
+</div>
+
+<div class="kutu">
+  <button id="basla" class="ana">Ölçümü başlat</button>
+  <button id="bitir" class="dur">Durdur</button>
+  <button id="indirKayit">Ham kaydı indir</button>
+  <button id="indirOlay">Olayları indir</button>
+  <label class="kucuk">Benzetim kipi: <input type="file" id="dosya" accept=".csv" style="width:auto"></label>
+</div>
+
+<div class="kutu">
+  <div class="etiket">Ayarlar</div>
+  <p class="kucuk">Eşikler m/s² cinsindendir. Fabrika değerleri: sert yavaşlama 3,0 · ani duruş 5,0 ·
+     en az süre 0,30 s. Bu değerler deneylerle belirlenmiştir, değiştirirseniz raporda belirtin.</p>
+  <label class="kucuk">Sert eşik <input id="sertEsik" type="number" step="0.1" value="3.0"></label>
+  <label class="kucuk">Ani eşik <input id="aniEsik" type="number" step="0.1" value="5.0"></label>
+  <label class="kucuk">En az süre <input id="enAzSure" type="number" step="0.05" value="0.30"></label>
+  <label class="kucuk"><input type="checkbox" id="sesliUyari" style="width:auto"> Sesli uyarı</label>
+</div>
+
+<div class="kutu">
+  <div class="etiket">Bulunan olaylar (<span id="sayac">0</span>)</div>
+  <table id="tablo">
+    <thead><tr><th>#</th><th>Zaman (s)</th><th>Süre (s)</th><th>Tepe ivme</th><th>Tür</th><th>Hız düşüşü</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="kutu uyari">
+  <p class="kucuk"><b>Güvenlik uyarısı:</b> Uygulama sürüş sırasında kullanılacaksa telefon bir tutucuya
+  sabitlenmeli, ölçüm araç hareket etmeden önce başlatılmalı ve sürüş sırasında telefona dokunulmamalıdır.
+  Veri toplama denemeleri yalnızca ehliyetli bir sürücünün kullandığı araçta, trafik kurallarına uyularak ve
+  kapalı/sakin bir alanda yapılmalıdır. Ani fren denemeleri trafikte yapılmamalıdır.</p>
+</div>
+
+</main>
+<script src="js/algoritma.js"></script>
+<script>
+  // Servis çalışanı: çevrimdışı çalışma ve güncellemeler için
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  // Android/Chrome kurulum isteği
+  let kurulumIstegi = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); kurulumIstegi = e;
+    document.getElementById('yukle').style.display = 'block';
+  });
+  document.getElementById('yukleDugme').onclick = async () => {
+    if (!kurulumIstegi) return;
+    kurulumIstegi.prompt();
+    await kurulumIstegi.userChoice;
+    kurulumIstegi = null;
+    document.getElementById('yukle').style.display = 'none';
+  };
+  // iPhone'da kurulum isteği yoktur; yönergeyi göster (uygulama zaten kurulu değilse)
+  const iosMu = /iPhone|iPad/.test(navigator.userAgent);
+  const kurulu = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (iosMu && !kurulu) document.getElementById('yuklemeNotu').style.display = 'block';
+</script>
+<script src="js/uygulama.js"></script>
+</body>
+</html>
