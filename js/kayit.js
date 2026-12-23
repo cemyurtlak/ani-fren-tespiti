@@ -87,7 +87,18 @@
     kuyrugaGonder();
   }
 
-  window.FrenKayit = { olayKaydet, kuyrugaGonder, bekleyen: () => kuyruk().length };
+  // Oturumun ham ölçüm verisini (her kare) gönder. Aynı oturum kuyrukta varsa yenisiyle değiştirilir;
+  // Drive'da da aynı dosyanın üzerine yazılır. Böylece periyodik gönderimler çoğalmaz.
+  function hamGonder(oturum, grup, csv, ozet) {
+    if (!window.KAYIT_URL) return;
+    const id = 'ham_' + oturum;
+    const liste = kuyruk().filter(k => k.id !== id);
+    liste.push({ id, tur: 'ham', token: window.KAYIT_TOKEN || '', oturum, grup: grup || '', csv, ozet });
+    kuyrukYaz(liste);
+    kuyrugaGonder();
+  }
+
+  window.FrenKayit = { olayKaydet, hamGonder, kuyrugaGonder, bekleyen: () => kuyruk().length };
   window.addEventListener('online', kuyrugaGonder);
   window.addEventListener('load', () => setTimeout(kuyrugaGonder, 2000)); // önceki oturumdan kalanlar
 })();

@@ -17,7 +17,9 @@ web uygulaması (PWA). Android ve iPhone'da tarayıcıdan çalışır.
 5. Ekrandaki iki gösterge (Fren lambası, Yaklaşma/TTC) koşul sağlanınca kırmızıya döner; hangi koşulun
    eksik kaldığı buradan görülür.
 6. Bitince **Durdur**, olayları **CSV** olarak indirin (Türkçe Excel uyumlu: `;` ayırıcı, ondalık virgül).
-7. **Ham ölçüm verisini indir (CSV):** her karenin ölçümü (TTC, lamba oranı, taban, eşik). Eşik ayarı için kullanılır.
+7. **Ham ölçüm verisi:** her karenin ölçümü (TTC, lamba oranı, taban, eşik). Her dakika, Durdur'da ve uygulama arka plana
+   alınınca otomatik olarak Drive'a (`ham_<grup>_<oturum>.csv`) yüklenir; E-Tablolar'daki **Oturumlar** sayfasına özet satırı
+   yazılır (en küçük TTC, en büyük lamba artışı, uyarı sayısı, kare hızı). Telefondan da indirilebilir.
 8. **Grup adı** isteğe bağlıdır; kayıtları sınıf/grup bazında ayırmaya yarar. Boş bırakılabilir.
 
 **Güvenlik:** Telefona sürüş sırasında bakılmaz. Testler güvenli bir alanda, sürücü dışında biri

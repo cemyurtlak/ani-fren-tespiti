@@ -1,5 +1,14 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 7 — Ham ölçüm verisinin otomatik Google'a yüklenmesi (23 Aralık 2026)
+- İstek: Ölçüm verileri Google'a gidiyor sanılıyordu; incelendi mi?
+- Bulgu: E-Tablolar'da yalnızca 21 Aralık TEST satırı vardı. Sistem sadece uyarı anlarını gönderiyordu; denemelerde uyarı olmadığı için hiç veri gitmedi.
+- Yapılanlar: Oturum ham verisi her dakika, Durdur'da ve uygulama arka plana alınınca Drive'a CSV olarak (aynı dosyanın üzerine) yükleniyor;
+  "Oturumlar" sayfasına özet satırı yazılıyor/güncelleniyor. Apps Script 3. sürüm aynı adrese dağıtıldı (LockService ile eşzamanlı yazım koruması).
+- Değişen dosyalar: js/kayit.js, js/app.js, apps-script/Code.gs, sw.js (onfren-v5), README.md.
+- Test durumu: Canlı uç noktaya TEST oturumu iki kez gönderildi → tek dosya, tek satır (güncelleme çalışıyor). Uçtan uca testte Durdur'da
+  272 satırlık ham veri ve özet gönderildi; 28/28 birim testi geçti.
+
 ## Aşama 6 — Fren lambası tespiti gerçek veriye göre yeniden yazıldı; canlı gösterge ve ham veri (23 Aralık 2026)
 - İstek: Kontrollü fren denemelerinde hiç uyarı alınamadı; sistem yeterince hassas değil mi?
 - Bulgu: Gerçek ekran görüntüsünde yanan stoplar lamba bandının ~%1'i; eski koşul %8 artış bekliyordu, gerçek trafikte hiç sağlanamazdı.

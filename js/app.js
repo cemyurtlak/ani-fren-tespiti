@@ -17,6 +17,7 @@
   const gFren = document.getElementById('gFren'), gFrenD = document.getElementById('gFrenDeger');
   const gYak = document.getElementById('gYak'), gYakD = document.getElementById('gYakDeger');
   let ham = [];               // her karenin ölçümü (eşik ayarı için)
+  let oturum = '', oturumBas = '', hamZamanlayici = null;
   const HAM_AZAMI = 30000;    // ~40 dk (12 kare/sn)
   grupEl.value = localStorage.getItem('fren-grup') || '';
   grupEl.addEventListener('input', () => localStorage.setItem('fren-grup', grupEl.value.trim()));
@@ -184,6 +185,10 @@
       await modeliYukle();
       izleyici = new FrenIzleyici();
       ham = []; hamBtn.disabled = true;
+      oturumBas = new Date().toISOString();
+      oturum = oturumBas.replace(/[-:T]/g, '').slice(0, 14) + '_' + Math.random().toString(36).slice(2, 6);
+      clearInterval(hamZamanlayici);
+      hamZamanlayici = setInterval(hamYukle, 60000);   // her dakika o ana kadarki veriyi yükle
       olaylar = []; olayTablosu.innerHTML = '<tr><td colspan="4">Henüz olay yok</td></tr>';
       indirBtn.disabled = true;
       calisiyor = true; t0 = performance.now(); fpsZaman = 0; kareSayisi = 0;
@@ -210,6 +215,8 @@
     durdurBtn.disabled = true; baslatBtn.disabled = false;
     if (window.FrenKayit) window.FrenKayit.kuyrugaGonder();
     hamBtn.disabled = ham.length === 0;
+    clearInterval(hamZamanlayici);
+    hamYukle();
     durum(`Durduruldu. ${olaylar.length} olay kaydedildi.`);
   });
 
@@ -226,13 +233,35 @@
   });
 
   // Ham ölçüm verisi: her kare (eşikleri gerçek veriye göre ayarlamak için)
-  hamBtn.addEventListener('click', () => {
+  function hamCsv() {
     const v = x => (x === null || x === undefined) ? '' : String(x).replace('.', ',');
     const satirlar = ['saat_sn;arac;alan_px;alan_orani;ttc_sn;kirmizi;taban;artis;fren_esik;fren;yaklasma;uyari'];
     for (const h of ham) satirlar.push([v(h.t.toFixed(3)), h.arac, v(h.alan), v(h.oran), v(h.ttc), v(h.kirmizi), v(h.taban),
       v(h.artis), v(h.frenEsik), h.fren ? 1 : (h.arac ? 0 : ''), h.yaklasma ? 1 : (h.arac ? 0 : ''), h.uyari].join(';'));
+    return satirlar.join('\r\n');
+  }
+  function hamOzet() {
+    const ttcler = ham.filter(h => h.ttc !== null && h.ttc !== undefined).map(h => h.ttc);
+    const artislar = ham.filter(h => h.arac).map(h => h.artis);
+    return {
+      baslangic: oturumBas, sure_sn: ham.length ? +ham[ham.length - 1].t.toFixed(1) : 0, kare: ham.length,
+      arac_kare: ham.filter(h => h.arac).length, fren_kare: ham.filter(h => h.fren).length,
+      yaklasma_kare: ham.filter(h => h.yaklasma).length, uyari: ham.filter(h => h.uyari).length,
+      en_kucuk_ttc: ttcler.length ? +Math.min(...ttcler).toFixed(2) : null,
+      en_buyuk_artis: artislar.length ? +Math.max(...artislar).toFixed(4) : null,
+      kare_hizi: sonFps ? +sonFps.toFixed(1) : null, cihaz: navigator.userAgent.slice(0, 120),
+    };
+  }
+  function hamYukle() {
+    if (!ham.length || !oturum || !window.FrenKayit) return;
+    window.FrenKayit.hamGonder(oturum, grupEl.value.trim(), hamCsv(), hamOzet());
+  }
+  // Uygulama arka plana atılır/kapatılırsa o ana kadarki veri kaybolmasın
+  document.addEventListener('visibilitychange', () => { if (calisiyor && document.visibilityState === 'hidden') hamYukle(); });
+
+  hamBtn.addEventListener('click', () => {
     const grup = (grupEl.value.trim() || 'grup').replace(/[^\w\-]/g, '_');
-    const blob = new Blob(['\ufeff' + satirlar.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['\ufeff' + hamCsv()], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `ham_${grup}_${Date.now()}.csv`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
