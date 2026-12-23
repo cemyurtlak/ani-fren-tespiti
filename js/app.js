@@ -38,12 +38,6 @@
       if (!sesBaglami) sesBaglami = new (window.AudioContext || window.webkitAudioContext)();
       if (sesBaglami.state === 'suspended') sesBaglami.resume();
     } catch (e) { sesBaglami = null; }
-    try {
-      if ('speechSynthesis' in window) {   // konuşma motorunu da dokunuşla etkinleştir
-        const s = new SpeechSynthesisUtterance('Takip başladı');
-        s.lang = 'tr-TR'; s.volume = 0.6; speechSynthesis.speak(s);
-      }
-    } catch (e) {}
   }
 
   function sesCal() {
@@ -51,17 +45,11 @@
       if (sesBaglami) {
         if (sesBaglami.state === 'suspended') sesBaglami.resume();
         const o = sesBaglami.createOscillator(), g = sesBaglami.createGain(), s = sesBaglami.currentTime;
-        o.frequency.value = 880; o.connect(g); g.connect(sesBaglami.destination);
-        g.gain.setValueAtTime(0.5, s); g.gain.setValueAtTime(0, s + 0.25);
-        g.gain.setValueAtTime(0.5, s + 0.35); g.gain.setValueAtTime(0, s + 0.6);
-        o.start(s); o.stop(s + 0.65);
-      }
-    } catch (e) {}
-    try {
-      if ('speechSynthesis' in window) {
-        speechSynthesis.cancel();
-        const s = new SpeechSynthesisUtterance('Dikkat, öndeki araç fren yapıyor');
-        s.lang = 'tr-TR'; speechSynthesis.speak(s);
+        o.type = 'square'; o.frequency.value = 880; o.connect(g); g.connect(sesBaglami.destination);
+        for (let i = 0; i < 4; i++) {                     // dört kısa, güçlü bip: bip bip bip bip
+          g.gain.setValueAtTime(0.9, s + i * 0.3); g.gain.setValueAtTime(0, s + i * 0.3 + 0.18);
+        }
+        o.start(s); o.stop(s + 1.2);
       }
     } catch (e) {}
   }
@@ -70,8 +58,8 @@
     uyariEkrani.classList.add('acik');
     sesCal();
     clearTimeout(uyariZamanlayici);
-    uyariZamanlayici = setTimeout(() => uyariEkrani.classList.remove('acik'), 2500);
-    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+    uyariZamanlayici = setTimeout(() => uyariEkrani.classList.remove('acik'), 3000);
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200, 100, 200]);
   }
 
   function olayEkle(o) {

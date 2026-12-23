@@ -12,8 +12,8 @@ web uygulaması (PWA). Android ve iPhone'da tarayıcıdan çalışır.
 1. Telefonu ön cama, öndeki araç görünecek şekilde sabitleyin.
 2. Araç hareket etmeden **Başlat**'a basın (kamera izni istenir).
 3. Sistem öndeki aracı bulunca kutusunu sarı çerçeveyle, fren lambalarının arandığı bandı kırmızı çerçeveyle gösterir.
-4. Öndeki aracın fren lambası yanar ve araç yaklaşırsa (1,5 sn içinde ikisi birlikte) ekran kırmızıya döner,
-   bip sesi, sesli uyarı ve titreşim verilir.
+4. Öndeki aracın fren lambası yanar ve araç yaklaşırsa (1,5 sn içinde ikisi birlikte) ekranda kırmızı uyarı yazısı çıkar,
+   dört kısa bip çalar ve telefon titreşir. "Uyarı sesini dene" düğmesiyle ses önceden denenebilir.
 5. Ekrandaki iki gösterge (Fren lambası, Yaklaşma/TTC) koşul sağlanınca kırmızıya döner; hangi koşulun
    eksik kaldığı buradan görülür.
 6. Bitince **Durdur**, olayları **CSV** olarak indirin (Türkçe Excel uyumlu: `;` ayırıcı, ondalık virgül).

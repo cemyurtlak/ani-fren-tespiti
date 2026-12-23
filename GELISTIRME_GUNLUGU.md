@@ -6,7 +6,9 @@
   aracı her 3-4 karede kaçırınca uzaktaki küçük araca geçiliyor, ölçüm sıfırlanıp fren bilgisi siliniyordu. Dönüşte lamba zaten yanık
   olduğu için %60 göreli eşik aşılamadı. Ses: uyarı olmadığı için uyarı sesi de yoktu (başlangıçtaki "Takip başladı" konuşması normal).
 - Yapılanlar: FrenIzleyici.sec(): önceki kutuyla örtüşen aday seçilir, kısa kayıpta başka araca geçilmez. Göreli lamba eşiği %30.
-  Ham kayda kutu_x/y/w/h ve aday_sayisi eklendi. "Uyarı sesini dene" düğmesi. SW onfren-v6. Rapor güncellendi.
+  Ham kayda kutu_x/y/w/h ve aday_sayisi eklendi. "Uyarı sesini dene" düğmesi. Cem'in isteğiyle uyarı: 4 kısa güçlü bip, 3 sn kırmızı
+  yazılı ekran, titreşim; konuşan sesli uyarı (speechSynthesis) tamamen kaldırıldı. SW onfren-v7. Rapor güncellendi.
+  Ses testi (başsız Chrome): Ses testi düğmesinde ve sürüşteki uyarıda bip osilatörü 'running' ses bağlamında başlatıldı, konuşma çağrısı yok.
 - Değişen dosyalar: js/fren.js, js/app.js, index.html, sw.js, test/fren_test.js, Proje_Raporu.docx/.pdf.
 - Test durumu: Gerçek kayıt yeniden oynatıldı: önceki sürüm 0 uyarı (sahadaki gibi), yeni sürüm 62,3 sn'de tek uyarı (TTC 3,3), yanlış alarm yok.
   31/31 birim testi; uçtan uca tarayıcı testi hatasız.
