@@ -4,15 +4,17 @@
  * Girdi: her kare için
  *   - zaman (sn), seçilen araç ({sinif, skor, kutu:[x, y, w, h]} ya da null)
  *   - kirmizi: kutunun lamba bandındaki parlak kırmızı piksel oranı (0–1)
- * Çıktı: uyarı olayı (yaklaşma + fren lambası, birleşme penceresi içinde birlikte).
+ * Çıktı: uyarı olayı (fren lambası + TTC eşiğinin altına inen yaklaşma, birleşme penceresi içinde birlikte).
  */
 
 const ARAC_SINIFLARI = ['car', 'truck', 'bus', 'motorcycle'];
 
 const VARSAYILAN = {
   skorEsigi: 0.5,          // model güven eşiği
-  yaklasmaOrani: 1.20,     // yumuşatılmış kutu alanı son 1 sn'de bu kadar büyüdüyse yaklaşıyor
+  ttcEsigi: 4.0,           // çarpışmaya kalan süre (TTC) bunun altına inerse tehlikeli yaklaşma (sn)
+  minOran: 1.05,           // gürültüye karşı: alan en az %5 büyümüş olmalı
   yaklasmaPenceresi: 1.0,  // sn
+  minPencere: 0.5,         // TTC hesabı için en az bu kadar süre geçmiş olmalı (sn)
   minGecmis: 3,            // yaklaşma kararı için en az kare
   kirmiziArtis: 0.08,      // kırmızı oranı taban değerin bu kadar üstüne çıkarsa fren lambası
   kirmiziTaban: 1.5,       // taban için geriye dönük süre (sn)
@@ -25,7 +27,13 @@ const VARSAYILAN = {
   merkezUst: 0.8,
   bantUst: 0.15,           // lamba bandı: kutu yüksekliğinin %15'i ile %75'i arası
   bantAlt: 0.75,
+  kaputUst: 0.70,          // kutunun üstü görüntünün alt %30'undaysa kendi aracımızın kaputu sayılır
 };
+
+/** Kendi aracımızın kaputu/ön camın alt kenarı: görüntünün en altında, üstü aşağıda kalan kutu. */
+function kaputMu(kutu, kareYuk, ayar = VARSAYILAN) {
+  return kutu[1] > kareYuk * ayar.kaputUst;
+}
 
 /** Tespit listesinden ana şeritteki en büyük aracı seç. */
 function anaAracSec(tespitler, kareGen, kareYuk, ayar = VARSAYILAN) {
@@ -35,6 +43,7 @@ function anaAracSec(tespitler, kareGen, kareYuk, ayar = VARSAYILAN) {
     const [x, y, w, h] = t.kutu;
     const mx = (x + w / 2) / kareGen;
     if (mx < ayar.merkezAlt || mx > ayar.merkezUst) continue; // yan şeritteki araçları alma
+    if (kaputMu(t.kutu, kareYuk, ayar)) continue;            // kendi kaputumuzu araç sanma
     if (!en || w * h > en.kutu[2] * en.kutu[3]) en = t;
   }
   return en;
@@ -79,6 +88,8 @@ class FrenIzleyici {
     this.sonFren = -Infinity;
     this.sonYaklasma = -Infinity;
     this.sonGorulme = -Infinity;
+    this.sonTtc = Infinity;
+    this.sonOran = null;
   }
 
   /** Bir kareyi işle. Uyarı üretilirse olay nesnesi döner, yoksa null. */
@@ -104,7 +115,11 @@ class FrenIzleyici {
     const eski = this.gecmis.find(g => t - g.t <= a.yaklasmaPenceresi) || this.gecmis[0];
     const oran = eski.alanY > 0 ? alanY / eski.alanY : 1;
     const dt = t - eski.t;
-    if (this.gecmis.length >= a.minGecmis && oran >= a.yaklasmaOrani) this.sonYaklasma = t;
+    const ttc = ttcHesapla(oran, dt);
+    // Tehlikeli yaklaşma: mesafe, sürücüye az zaman bırakacak hızda kapanıyor (TTC eşiğin altında)
+    if (this.gecmis.length >= a.minGecmis && dt >= a.minPencere && oran >= a.minOran && ttc <= a.ttcEsigi) {
+      this.sonYaklasma = t; this.sonTtc = ttc; this.sonOran = oran;
+    }
 
     // 2) Fren lambası: kırmızı oranı yakın geçmişteki tabandan belirgin şekilde yüksek mi?
     const taban = this.gecmis.filter(g => t - g.t > 0.3 && t - g.t <= a.kirmiziTaban);
@@ -117,11 +132,10 @@ class FrenIzleyici {
     const birlikte = t - this.sonFren <= a.birlesmePenceresi && t - this.sonYaklasma <= a.birlesmePenceresi;
     if (birlikte && t - this.sonUyari >= a.bekleme) {
       this.sonUyari = t;
-      const ttc = ttcHesapla(oran, dt);
       const olay = {
-        t, alan: Math.round(alan), oran: +oran.toFixed(2),
+        t, alan: Math.round(alan), oran: +(this.sonOran ?? oran).toFixed(2),
         kirmizi: +kirmizi.toFixed(3), kirmiziArtis: +(this.sonFrenArtis ?? artis).toFixed(3),
-        ttc: Number.isFinite(ttc) ? +ttc.toFixed(1) : null,
+        ttc: Number.isFinite(this.sonTtc) ? +this.sonTtc.toFixed(1) : null,
         frenOnce: this.sonFren <= this.sonYaklasma, // fren lambası yaklaşmadan önce/aynı anda mı görüldü
       };
       this.olaylar.push(olay);
@@ -157,5 +171,5 @@ function kirmiziOrani(data, genislik, kutu, yukseklik, ayar = VARSAYILAN) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { FrenIzleyici, anaAracSec, kirmiziOrani, iou, ttcHesapla, VARSAYILAN, ARAC_SINIFLARI };
+  module.exports = { FrenIzleyici, anaAracSec, kaputMu, kirmiziOrani, iou, ttcHesapla, VARSAYILAN, ARAC_SINIFLARI };
 }

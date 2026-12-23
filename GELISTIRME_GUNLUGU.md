@@ -1,5 +1,15 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 5 — Gerçek trafikte ilk deneme ve TTC'ye dayalı karar (23 Aralık 2026)
+- İstek: Gerçek trafikte alınan iki ekran görüntüsünün değerlendirilmesi; sistemin tüm frenleri mi ani frenleri mi algıladığı sorusu.
+- Bulgular: Android telefonda 11,0–12,2 kare/sn; öndeki araç ve lamba bandı doğru. Model kendi aracın kaputunu araç olarak işaretliyor.
+  Sabit %20 büyüme eşiği (≈ TTC 11,5 sn) yakın mesafede olağan frenlerde de uyarı üretebiliyordu.
+- Yapılanlar: Yaklaşma kararı TTC ≤ 4 sn'ye bağlandı (en az 0,5 sn pencere, en az %5 büyüme). Üst kenarı görüntünün alt %30'unda kalan
+  kutular kaput sayılıp seçilmiyor ve çizilmiyor. Rapor güncellendi: gerçek trafik bölümü ve Şekil 4 (plakalar bulanık), Tablo 6'da gerçek
+  Android kare hızı, S7 senaryosu, TTC eşiği, Şekil 1–2 yenilendi.
+- Değişen dosyalar: js/fren.js, js/app.js, test/fren_test.js, README.md, Proje_Raporu.docx/.pdf.
+- Test durumu: 20/20 birim testi geçti; uçtan uca tarayıcı testi: uyarı TTC 3,8 sn ile verildi, kayıt ve CSV çalıştı, hata yok.
+
 ## Aşama 4 — Proje raporu (kamera tabanlı) yeniden yazıldı (21 Aralık 2026)
 - İstek: Eski ivmeölçer raporu yerine kamera tabanlı projenin raporunun komple yazılması.
 - Yapılanlar: `Proje_Raporu.docx/.pdf` (14 sayfa, 2204-A şablon sırası, Times New Roman 12, 2,5 cm). Özet 230 kelime,

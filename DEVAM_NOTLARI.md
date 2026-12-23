@@ -18,6 +18,8 @@ README.md, GELISTIRME_GUNLUGU.md ve bu dosyayı okuyun.
 - **Birleşme penceresi 1,5 sn:** Lamba önce yanar, kutu büyümesi sonra gelir; aynı kare şartı gerçek
   frenleri kaçırıyordu.
 - **Takip = IoU + kayıp toleransı:** Basit ama telefonda hızlı; araya giren araçta ölçüm sıfırlanır.
+- **Karar TTC ≤ 4 sn (Aşama 5):** sabit %20 büyüme eşiği yakında olağan frenlerde de uyarı veriyordu. 4 sn ≈ 3 × 1,25 sn tepki süresi.
+- **Kaput filtresi:** üst kenarı görüntünün alt %30'unda kalan kutu seçilmez (gerçek trafikte model kaputu araç sandı).
 - **TTC = dt·√r/(√r−1):** Kutu boyu mesafeyle ters orantılı varsayımı. 1 sn'de %20 alan artışı ≈ 11,5 sn TTC;
   yani yaklaşma eşiği tek başına "acil" değil, fren lambasıyla birlikte anlamlı.
 - **Ses iPhone için Başlat dokunuşunda açılır** ve tüm uyarılarda aynı ses bağlamı kullanılır.
@@ -38,6 +40,7 @@ README.md, GELISTIRME_GUNLUGU.md ve bu dosyayı okuyun.
 - Kırmızı eşik gece, yağmur ve kırmızı araçlarda yanılabilir.
 - Telefonda kare hızı düşük olabilir; model yükleme süresi ölçülmedi.
 - iPhone'da ses Başlat dokunuşunda açılıyor (Aşama 3); gerçek iPhone'da henüz doğrulanmadı.
+- Üçüncü (yüksek) fren lambası lamba bandının dışında kalabiliyor (gerçek trafik görüntüsü).
 - Gece arka lambalar sürekli yanık olduğundan fren lambası artışı daha az belirgin olabilir.
 - `config.js` içindeki token herkese açık sayfada görünür; kötü niyetli biri sahte kayıt gönderebilir (okul projesi için kabul edildi).
 - Yan şeritte ya da karşıdan gelen araçlar ana şerit filtresiyle elenir ama her yol geometrisinde doğru değildir.

@@ -143,7 +143,7 @@
       // Çizim: tüm araçlar ince mavi, takip edilen araç kalın sarı, lamba bandı kırmızı çizgi
       baglam.clearRect(0, 0, tuval.width, tuval.height);
       for (const d of tam) {
-        if (!ARAC_SINIFLARI.includes(d.sinif)) continue;
+        if (!ARAC_SINIFLARI.includes(d.sinif) || kaputMu(d.kutu, video.videoHeight)) continue;
         const [x, y, w, h] = d.kutu;
         baglam.lineWidth = d === arac ? 6 : 2;
         baglam.strokeStyle = d === arac ? '#ffcc00' : '#5fd0ff';

@@ -22,11 +22,12 @@ telefonu tutarak yapılır. Uyarı "olası ani fren" anlamına gelir; kesin öl�
 
 ## Nasıl çalışır
 1. **Tespit:** TensorFlow.js + COCO-SSD (lite_mobilenet_v2) her karede araçları bulur.
-2. **Ana şerit:** Görüntünün ortasındaki en büyük araç seçilir (yan şeritler alınmaz).
+2. **Ana şerit:** Görüntünün ortasındaki en büyük araç seçilir (yan şeritler ve görüntünün en altındaki kendi kaputumuz alınmaz).
 3. **Takip:** Ardışık kutular örtüşmüyorsa (IoU < 0,2) başka araca geçilmiş sayılır ve ölçüm sıfırlanır.
    0,5 saniyeden kısa tespit kayıpları ölçümü bozmaz.
-4. **Yaklaşma:** Son 3 karenin medyanıyla yumuşatılmış kutu alanı son 1 saniyede en az %20 büyürse
-   araç yaklaşıyor sayılır. Büyümeden çarpışmaya kalan süre (TTC) de tahmin edilir.
+4. **Tehlikeli yaklaşma:** Son 3 karenin medyanıyla yumuşatılmış kutu alanının büyümesinden çarpışmaya
+   kalan süre (TTC) hesaplanır. TTC 4 saniyenin altına inerse tehlikeli yaklaşma sayılır. Böylece mesafenin
+   yavaş kapandığı olağan frenlerde (şehir trafiği) uyarı verilmez; yalnızca ani frenler yakalanır.
 5. **Fren lambası:** Kutu yüksekliğinin %15–%75 bandındaki parlak kırmızı piksel oranı, son 0,3–1,5
    saniyedeki tabana göre en az 0,08 artarsa (en az 2 ardışık kare) fren sayılır.
 6. **Uyarı:** Yaklaşma ve fren 1,5 saniyelik pencere içinde birlikte görülürse uyarı verilir
@@ -52,7 +53,7 @@ ani-fren-tespiti/
 ```
 node test/fren_test.js
 ```
-17 mantık testi: yaklaşma + fren → uyarı; fren lambası önce, yaklaşma sonra → uyarı; sabit mesafede
+20 mantık testi: yavaş yaklaşan olağan fren → uyarı yok; kaput araç sayılmaz; yaklaşma + fren → uyarı; fren lambası önce, yaklaşma sonra → uyarı; sabit mesafede
 fren → uyarı yok; fren yok → uyarı yok; tek karelik parıltı → uyarı yok; bekleme süresi; tek karelik
 tespit kaybı ölçümü bozmaz; uzun kayıp sıfırlar; araya giren araç sahte uyarı üretmez; ana şerit seçimi;
 lamba bandı (tampon bölgesi sayılmaz); IoU ve TTC hesapları.

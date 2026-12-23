@@ -1,4 +1,4 @@
-const { FrenIzleyici, anaAracSec, kirmiziOrani, iou, ttcHesapla } = require('../js/fren.js');
+const { FrenIzleyici, anaAracSec, kaputMu, kirmiziOrani, iou, ttcHesapla } = require('../js/fren.js');
 let gecen = 0, kalan = 0;
 function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞARISIZ:', ad); } }
 
@@ -8,7 +8,7 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   const uyarilar = [];
   for (let k = 0; k < 60; k++) {
     const t = k / 15;                       // 15 fps, 4 sn
-    const w = 100 + k * 2;                  // kutu büyüyor (yaklaşıyor)
+    const w = 100 + k * 6;                  // kutu hızla büyüyor (ani fren, TTC < 4 sn)
     const kirmizi = t >= 2.0 && t < 2.8 ? 0.25 : 0.01;  // fren lambası 0.8 sn
     const o = iz.kare(t, { kutu: [300, 200, w, w * 0.8] }, kirmizi);
     if (o) uyarilar.push(o);
@@ -34,7 +34,7 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   let n = 0;
   for (let k = 0; k < 60; k++) {
     const t = k / 15;
-    if (iz.kare(t, { kutu: [300, 200, 100 + k * 2, (100 + k * 2) * 0.8] }, 0.01)) n++;
+    if (iz.kare(t, { kutu: [300, 200, 100 + k * 6, (100 + k * 6) * 0.8] }, 0.01)) n++;
   }
   ok('fren yokken yaklaşma uyarı vermez', n === 0);
 }
@@ -45,7 +45,7 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   let n = 0;
   for (let k = 0; k < 60; k++) {
     const t = k / 15;
-    if (iz.kare(t, { kutu: [300, 200, 100 + k * 2, (100 + k * 2) * 0.8] }, k === 30 ? 0.4 : 0.01)) n++;
+    if (iz.kare(t, { kutu: [300, 200, 100 + k * 6, (100 + k * 6) * 0.8] }, k === 30 ? 0.4 : 0.01)) n++;
   }
   ok('tek karelik parıltı uyarı vermez', n === 0);
 }
@@ -56,7 +56,7 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   let n = 0;
   for (let k = 0; k < 120; k++) {
     const t = k / 15;
-    const w = 100 + k * 1.5;
+    const w = 100 + k * 5;
     const kirmizi = (k % 30) < 6 ? 0.25 : 0.01;
     if (iz.kare(t, { kutu: [300, 200, w, w * 0.8] }, kirmizi)) n++;
   }
@@ -70,7 +70,7 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   for (let k = 0; k < 75; k++) {
     const t = k / 15;
     // 0–1.5 sn sabit mesafe, 1.5 sn'den sonra kutu büyümeye başlar
-    const w = t < 1.5 ? 120 : 120 + (t - 1.5) * 60;
+    const w = t < 1.5 ? 120 : 120 + (t - 1.5) * 80;
     const kirmizi = t >= 1.0 && t < 1.5 ? 0.25 : 0.01;   // lamba 1.0–1.5 sn arası "yeni yandı"
     const o = iz.kare(t, { kutu: [300, 200, w, w * 0.8] }, kirmizi);
     if (o) uyarilar.push(o);
@@ -85,12 +85,24 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   let n = 0;
   for (let k = 0; k < 60; k++) {
     const t = k / 15;
-    const w = 100 + k * 2;
+    const w = 100 + k * 6;
     const kirmizi = t >= 2.0 && t < 2.8 ? 0.25 : 0.01;
     const arac = k === 31 ? null : { kutu: [300, 200, w, w * 0.8] };   // fren anında bir kare kayıp
     if (iz.kare(t, arac, kirmizi)) n++;
   }
   ok('tek karelik kayıp uyarıyı engellemez', n === 1);
+}
+
+// Senaryo 7b: şehir trafiği — fren lambası yanıyor ama mesafe yavaş kapanıyor (TTC > 4 sn) -> uyarı yok
+{
+  const iz = new FrenIzleyici();
+  let n = 0;
+  for (let k = 0; k < 60; k++) {
+    const t = k / 15;
+    const w = 100 + k * 2;                  // 1 sn'de alan ~%50 artıyor, TTC ≈ 5–8 sn
+    if (iz.kare(t, { kutu: [300, 200, w, w * 0.8] }, t >= 2.0 && t < 3.5 ? 0.25 : 0.01)) n++;
+  }
+  ok('yavaş yaklaşan frende (normal fren) uyarı yok', n === 0);
 }
 
 // Senaryo 8: uzun kayıp geçmişi sıfırlar
@@ -122,6 +134,16 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
     { sinif: 'person', skor: 0.99, kutu: [600, 300, 500, 500] },
   ], 1280, 720);
   ok('ana şerit aracı seçilir', t && t.kutu[0] === 600);
+}
+
+// Kendi kaputumuz (görüntünün en altındaki geniş kutu) araç sayılmaz
+{
+  const t = anaAracSec([
+    { sinif: 'car', skor: 0.8, kutu: [20, 600, 1240, 115] },   // kaput: alt şerit, çok geniş
+    { sinif: 'car', skor: 0.8, kutu: [500, 250, 260, 220] },   // öndeki araç
+  ], 1280, 720);
+  ok('kaput seçilmez', t && t.kutu[1] === 250);
+  ok('kaputMu kontrolü', kaputMu([20, 600, 1240, 115], 720) && !kaputMu([500, 250, 260, 220], 720));
 }
 
 // Lamba bandı: kutunun üst-ortasındaki kırmızı sayılır, en alttaki (tampon/plaka) sayılmaz
