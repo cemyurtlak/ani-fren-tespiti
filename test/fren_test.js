@@ -159,9 +159,52 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
     return d;
   }
   const lamba = resim(j => j >= 35 && j < 45);   // kutu yüksekliğinin %35–45'i
+  const ucuncu = resim(j => j >= 7 && j < 11);   // üçüncü (yüksek) stop lambası
   const tampon = resim(j => j >= 88);            // en alt %12
   ok('lamba bandındaki kırmızı ölçülür', kirmiziOrani(lamba, G, [0, 0, 100, 100], Y) > 0.1);
+  ok('üçüncü stop lambası ölçülür', kirmiziOrani(ucuncu, G, [0, 0, 100, 100], Y) > 0.03);
   ok('tampon bölgesindeki kırmızı ölçülmez', kirmiziOrani(tampon, G, [0, 0, 100, 100], Y) === 0);
+}
+
+// Gerçekçi lamba büyüklüğü: yanan stoplar bandın ~%1'i (gerçek trafik görüntüsünden ölçüldü) -> fren algılanır
+{
+  const iz = new FrenIzleyici();
+  const uyarilar = [];
+  for (let k = 0; k < 60; k++) {
+    const t = k / 15;
+    const w = 100 + k * 6;
+    const kirmizi = t >= 2.0 && t < 2.8 ? 0.010 : 0.0005;
+    const o = iz.kare(t, { kutu: [300, 200, w, w * 0.8] }, kirmizi);
+    if (o) uyarilar.push(o);
+  }
+  ok('küçük (%1) stop lambası artışı algılanır', uyarilar.length === 1);
+}
+
+// Kırmızı gövdeli araç: taban yüksek (0,30), küçük dalgalanma fren sayılmaz
+{
+  const iz = new FrenIzleyici();
+  let n = 0;
+  for (let k = 0; k < 60; k++) {
+    const t = k / 15;
+    const w = 100 + k * 6;
+    if (iz.kare(t, { kutu: [300, 200, w, w * 0.8] }, 0.30 + (k % 3) * 0.01)) n++;
+  }
+  ok('kırmızı gövdeli araçta dalgalanma uyarı vermez', n === 0);
+}
+
+// Renk kuralı: kırmızı stop ve beyaza kaçmış lamba merkezi sayılır; turuncu sinyal ve sarı sayılmaz
+{
+  const G = 10, Y = 10;
+  function tekRenk(rr, gg, bb) {
+    const d = new Uint8ClampedArray(G * Y * 4);
+    for (let p = 0; p < G * Y; p++) { d[p * 4] = rr; d[p * 4 + 1] = gg; d[p * 4 + 2] = bb; d[p * 4 + 3] = 255; }
+    return kirmiziOrani(d, G, [0, 0, 10, 10], Y);
+  }
+  ok('gerçek stop pikseli (234,85,87) sayılır', tekRenk(234, 85, 87) > 0.5);
+  ok('doygun kırmızı (185,22,39) sayılır', tekRenk(185, 22, 39) > 0.5);
+  ok('turuncu sinyal (255,160,20) sayılmaz', tekRenk(255, 160, 20) === 0);
+  ok('sarı (255,204,0) sayılmaz', tekRenk(255, 204, 0) === 0);
+  ok('sönük arka lamba (120,40,45) sayılmaz', tekRenk(120, 40, 45) === 0);
 }
 
 // Yardımcılar

@@ -16,7 +16,9 @@ const VARSAYILAN = {
   yaklasmaPenceresi: 1.0,  // sn
   minPencere: 0.5,         // TTC hesabı için en az bu kadar süre geçmiş olmalı (sn)
   minGecmis: 3,            // yaklaşma kararı için en az kare
-  kirmiziArtis: 0.08,      // kırmızı oranı taban değerin bu kadar üstüne çıkarsa fren lambası
+  // Fren lambası: gerçek trafikte lambalar kutunun ~%1'i kadardır; eşikler buna göre (Aşama 6)
+  kirmiziMinArtis: 0.004,  // lamba pikseli oranı tabana göre en az bu kadar artmalı (mutlak)
+  kirmiziOranArtis: 0.6,   // ... ve tabanın en az %60'ı kadar artmalı (göreli; kırmızı gövde/arka lamba için)
   kirmiziTaban: 1.5,       // taban için geriye dönük süre (sn)
   frenKareSayisi: 2,       // fren sinyalinin ardışık kaç karede görülmesi gerekir
   birlesmePenceresi: 1.5,  // yaklaşma ile fren bu süre içinde birlikte görülürse uyarı (sn)
@@ -25,7 +27,7 @@ const VARSAYILAN = {
   minIoU: 0.2,             // ardışık kutular bu kadar örtüşmüyorsa başka araç sayılır
   merkezAlt: 0.2,          // kutu merkezi görüntünün bu aralığı dışındaysa yan şerit sayılır
   merkezUst: 0.8,
-  bantUst: 0.15,           // lamba bandı: kutu yüksekliğinin %15'i ile %75'i arası
+  bantUst: 0.05,           // lamba bandı: kutu yüksekliğinin %5'i ile %75'i arası (üçüncü stop lambası dahil)
   bantAlt: 0.75,
   kaputUst: 0.70,          // kutunun üstü görüntünün alt %30'undaysa kendi aracımızın kaputu sayılır
 };
@@ -96,6 +98,7 @@ class FrenIzleyici {
   kare(t, arac, kirmizi) {
     const a = this.ayar;
     if (!arac) {
+      this.durum = null;
       // Kısa kayıplarda (modelin bir iki kareyi kaçırması) geçmişi koru
       if (t - this.sonGorulme > a.kayipTolerans) this.sifirla();
       return null;
@@ -125,8 +128,14 @@ class FrenIzleyici {
     const taban = this.gecmis.filter(g => t - g.t > 0.3 && t - g.t <= a.kirmiziTaban);
     const tabanOrt = taban.length ? taban.reduce((s, g) => s + g.kirmizi, 0) / taban.length : kirmizi;
     const artis = kirmizi - tabanOrt;
-    this.frenSayaci = artis >= a.kirmiziArtis ? this.frenSayaci + 1 : 0;
+    const frenEsik = Math.max(a.kirmiziMinArtis, tabanOrt * a.kirmiziOranArtis);
+    this.frenSayaci = artis >= frenEsik ? this.frenSayaci + 1 : 0;
     if (this.frenSayaci >= a.frenKareSayisi) { this.sonFren = t; this.sonFrenArtis = artis; }
+
+    // Canlı gösterge ve ham kayıt için bu karenin ölçümleri
+    this.durum = { t, alan: Math.round(alan), oran: +oran.toFixed(3), ttc: Number.isFinite(ttc) ? +ttc.toFixed(2) : null,
+      kirmizi: +kirmizi.toFixed(4), taban: +tabanOrt.toFixed(4), artis: +artis.toFixed(4), frenEsik: +frenEsik.toFixed(4),
+      fren: t - this.sonFren <= a.birlesmePenceresi, yaklasma: t - this.sonYaklasma <= a.birlesmePenceresi };
 
     // 3) İkisi birleşme penceresi içinde görüldüyse uyar
     const birlikte = t - this.sonFren <= a.birlesmePenceresi && t - this.sonYaklasma <= a.birlesmePenceresi;
@@ -163,8 +172,10 @@ function kirmiziOrani(data, genislik, kutu, yukseklik, ayar = VARSAYILAN) {
       const p = (j * genislik + i) * 4;
       const r = data[p], g = data[p + 1], b = data[p + 2];
       say++;
-      // Parlak kırmızı (fren lambası): kırmızı baskın ve yeterince parlak
-      if (r > 150 && r > g * 1.8 && r > b * 1.8) kirmizi++;
+      // Yanan lamba: (a) doygun kırmızı ya da (b) kameranın beyaza/pembeye kaçırdığı parlak lamba merkezi.
+      // (b)'de yeşil ve mavi birbirine yakın olmalı; böylece turuncu sinyal ve sarı renkler sayılmaz.
+      if ((r > 150 && r > g * 1.6 && r > b * 1.6) ||
+          (r > 200 && r - g > 45 && r - b > 45 && Math.abs(g - b) < 35)) kirmizi++;
     }
   }
   return say ? kirmizi / say : 0;

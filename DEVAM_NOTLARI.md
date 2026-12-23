@@ -13,6 +13,7 @@ README.md, GELISTIRME_GUNLUGU.md ve bu dosyayı okuyun.
 - **Tarayıcı tabanlı PWA:** Android ve iPhone'da tek kod. Native uygulama için App Store/Play gerekir.
 - **TensorFlow.js + COCO-SSD lite:** Telefonda çalışacak kadar hafif; ilk açılışta model indirilir.
 - **Tespit ve mantık ayrı:** `fren.js` saf JS, Node'da test edilebiliyor. Kamera/model `app.js`'te.
+- **Fren eşiği gerçek görüntüden (Aşama 6):** yanan stop bandın ~%1'i → mutlak 0,004 + göreli %60. Ham CSV ile ayarlanacak.
 - **Fren lambası = kırmızı oran artışı:** Kutu yüksekliğinin %15–%75 bandı (alt kısım tampon/plaka olduğu
   için alınmaz). Kırmızı eşik (r>150, r>1.8g, r>1.8b) ilk tahmin; gerçek araçlarda ayarlanmalı.
 - **Birleşme penceresi 1,5 sn:** Lamba önce yanar, kutu büyümesi sonra gelir; aynı kare şartı gerçek

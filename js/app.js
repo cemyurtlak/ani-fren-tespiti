@@ -13,6 +13,11 @@
   const uyariEkrani = document.getElementById('uyariEkrani');
   const olayTablosu = document.getElementById('olaylar');
   const grupEl = document.getElementById('grup');
+  const hamBtn = document.getElementById('hamIndir');
+  const gFren = document.getElementById('gFren'), gFrenD = document.getElementById('gFrenDeger');
+  const gYak = document.getElementById('gYak'), gYakD = document.getElementById('gYakDeger');
+  let ham = [];               // her karenin ölçümü (eşik ayarı için)
+  const HAM_AZAMI = 30000;    // ~40 dk (12 kare/sn)
   grupEl.value = localStorage.getItem('fren-grup') || '';
   grupEl.addEventListener('input', () => localStorage.setItem('fren-grup', grupEl.value.trim()));
 
@@ -138,6 +143,13 @@
         kirmizi = kirmiziOrani(veri, kucuk.width, kutuK, kucuk.height);
       }
       const olay = izleyici.kare(t, arac, kirmizi);
+      const d = izleyici.durum;
+      if (ham.length < HAM_AZAMI) ham.push(d ? { ...d, arac: 1, uyari: olay ? 1 : 0 } : { t, arac: 0, uyari: 0 });
+      const f = n => n === null || n === undefined ? '–' : String(n).replace('.', ',');
+      gFren.classList.toggle('aktif', !!(d && d.fren));
+      gYak.classList.toggle('aktif', !!(d && d.yaklasma));
+      gFrenD.textContent = d ? `artış ${f((d.artis * 100).toFixed(2))}% / eşik ${f((d.frenEsik * 100).toFixed(2))}%` : '–';
+      gYakD.textContent = d ? (d.ttc === null ? 'yaklaşmıyor' : `${f(d.ttc.toFixed(1))} sn / eşik 4`) : '–';
       if (olay) olayEkle(olay);
 
       // Çizim: tüm araçlar ince mavi, takip edilen araç kalın sarı, lamba bandı kırmızı çizgi
@@ -171,6 +183,7 @@
       await kameraAc();
       await modeliYukle();
       izleyici = new FrenIzleyici();
+      ham = []; hamBtn.disabled = true;
       olaylar = []; olayTablosu.innerHTML = '<tr><td colspan="4">Henüz olay yok</td></tr>';
       indirBtn.disabled = true;
       calisiyor = true; t0 = performance.now(); fpsZaman = 0; kareSayisi = 0;
@@ -196,6 +209,7 @@
     kilitBirak();
     durdurBtn.disabled = true; baslatBtn.disabled = false;
     if (window.FrenKayit) window.FrenKayit.kuyrugaGonder();
+    hamBtn.disabled = ham.length === 0;
     durum(`Durduruldu. ${olaylar.length} olay kaydedildi.`);
   });
 
@@ -208,6 +222,19 @@
     const blob = new Blob(['\ufeff' + satirlar.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `olaylar_${Date.now()}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  });
+
+  // Ham ölçüm verisi: her kare (eşikleri gerçek veriye göre ayarlamak için)
+  hamBtn.addEventListener('click', () => {
+    const v = x => (x === null || x === undefined) ? '' : String(x).replace('.', ',');
+    const satirlar = ['saat_sn;arac;alan_px;alan_orani;ttc_sn;kirmizi;taban;artis;fren_esik;fren;yaklasma;uyari'];
+    for (const h of ham) satirlar.push([v(h.t.toFixed(3)), h.arac, v(h.alan), v(h.oran), v(h.ttc), v(h.kirmizi), v(h.taban),
+      v(h.artis), v(h.frenEsik), h.fren ? 1 : (h.arac ? 0 : ''), h.yaklasma ? 1 : (h.arac ? 0 : ''), h.uyari].join(';'));
+    const grup = (grupEl.value.trim() || 'grup').replace(/[^\w\-]/g, '_');
+    const blob = new Blob(['\ufeff' + satirlar.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `ham_${grup}_${Date.now()}.csv`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   });
 

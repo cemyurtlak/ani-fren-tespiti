@@ -1,5 +1,14 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 6 — Fren lambası tespiti gerçek veriye göre yeniden yazıldı; canlı gösterge ve ham veri (23 Aralık 2026)
+- İstek: Kontrollü fren denemelerinde hiç uyarı alınamadı; sistem yeterince hassas değil mi?
+- Bulgu: Gerçek ekran görüntüsünde yanan stoplar lamba bandının ~%1'i; eski koşul %8 artış bekliyordu, gerçek trafikte hiç sağlanamazdı.
+  Lamba merkezleri kamerada beyaz/pembe (ör. 234,85,87). Eski kural turuncu/sarıyı da sayabiliyordu.
+- Yapılanlar: Lamba piksel kuralı (doygun kırmızı + parlak merkez, g≈b şartı); eşik max(0,004; taban×0,6); bant %5–%75 (3. stop dahil).
+  Ekrana "Fren lambası" ve "Yaklaşma (TTC)" canlı göstergeleri; "Ham ölçüm verisini indir (CSV)" (her kare). SW önbellek onfren-v4. Rapor güncellendi.
+- Değişen dosyalar: js/fren.js, js/app.js, index.html, sw.js, test/fren_test.js, README.md, Proje_Raporu.docx/.pdf.
+- Test durumu: 28/28 birim testi; uçtan uca testte uyarı, göstergeler ve ham CSV (272 satır) çalıştı, JS hatası yok.
+
 ## Aşama 5 — Gerçek trafikte ilk deneme ve TTC'ye dayalı karar (23 Aralık 2026)
 - İstek: Gerçek trafikte alınan iki ekran görüntüsünün değerlendirilmesi; sistemin tüm frenleri mi ani frenleri mi algıladığı sorusu.
 - Bulgular: Android telefonda 11,0–12,2 kare/sn; öndeki araç ve lamba bandı doğru. Model kendi aracın kaputunu araç olarak işaretliyor.

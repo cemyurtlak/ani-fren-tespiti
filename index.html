@@ -11,6 +11,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fren Uyarı">
 <style>
+  .gostergeler { display: flex; gap: 8px; margin: 8px 0; }
+  .gosterge { flex: 1; padding: 8px 10px; border-radius: 10px; background: #16213a; border: 2px solid #2a3550; font-size: 14px; }
+  .gosterge b { display: block; font-size: 13px; opacity: .85; }
+  .gosterge span { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .gosterge.aktif { border-color: #ff4d4d; background: #4a1620; }
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, sans-serif; background: #0e1424; color: #e8edf7; }
@@ -40,6 +45,10 @@
     <video id="video" playsinline muted autoplay></video>
     <canvas id="tuval"></canvas>
   </div>
+  <div class="gostergeler">
+    <div class="gosterge" id="gFren"><b>Fren lambası</b><span id="gFrenDeger">–</span></div>
+    <div class="gosterge" id="gYak"><b>Yaklaşma (TTC)</b><span id="gYakDeger">–</span></div>
+  </div>
   <div class="durum" id="durum">Hazır. Telefonu sabitleyip "Başlat" düğmesine basın.</div>
   <label for="grup" style="font-size:13px;opacity:.8;">Grup adı (isteğe bağlı; kayıtları ayırmak için)</label>
   <input id="grup" placeholder="ör. 9B-1" autocomplete="off" style="width:100%;padding:10px;margin:4px 0 6px;font-size:16px;">
@@ -51,6 +60,7 @@
     <table><thead><tr><th>Saat (sn)</th><th>Yaklaşma</th><th>Kırmızı artış</th><th>TTC (sn)</th></tr></thead>
     <tbody id="olaylar"><tr><td colspan="4">Henüz olay yok</td></tr></tbody></table>
     <button id="indir" class="ikincil" disabled>Olayları indir (CSV)</button>
+    <button id="hamIndir" class="ikincil" disabled>Ham ölçüm verisini indir (CSV)</button>
   </div>
   <div class="kutu" id="notlar" style="font-size:12px; opacity:.8;">
     Telefonu ön cama sabitleyin; kamera yola baksın. Model ilk açılışta internetten yüklenir, sonra
