@@ -18,7 +18,7 @@ const VARSAYILAN = {
   minGecmis: 3,            // yaklaşma kararı için en az kare
   // Fren lambası: gerçek trafikte lambalar kutunun ~%1'i kadardır; eşikler buna göre (Aşama 6)
   kirmiziMinArtis: 0.004,  // lamba pikseli oranı tabana göre en az bu kadar artmalı (mutlak)
-  kirmiziOranArtis: 0.6,   // ... ve tabanın en az %60'ı kadar artmalı (göreli; kırmızı gövde/arka lamba için)
+  kirmiziOranArtis: 0.3,   // ... ve tabanın en az %30'u kadar artmalı (göreli; kırmızı gövde/arka lamba için)
   kirmiziTaban: 1.5,       // taban için geriye dönük süre (sn)
   frenKareSayisi: 2,       // fren sinyalinin ardışık kaç karede görülmesi gerekir
   birlesmePenceresi: 1.5,  // yaklaşma ile fren bu süre içinde birlikte görülürse uyarı (sn)
@@ -37,16 +37,22 @@ function kaputMu(kutu, kareYuk, ayar = VARSAYILAN) {
   return kutu[1] > kareYuk * ayar.kaputUst;
 }
 
+/** Ana şeritteki aday araçlar (yan şerit ve kendi kaputumuz hariç). */
+function adaylar(tespitler, kareGen, kareYuk, ayar = VARSAYILAN) {
+  return tespitler.filter(t => {
+    if (!ARAC_SINIFLARI.includes(t.sinif) || t.skor < ayar.skorEsigi) return false;
+    const [x, , w] = t.kutu;
+    const mx = (x + w / 2) / kareGen;
+    if (mx < ayar.merkezAlt || mx > ayar.merkezUst) return false; // yan şeritteki araçları alma
+    return !kaputMu(t.kutu, kareYuk, ayar);                     // kendi kaputumuzu araç sanma
+  });
+}
+
 /** Tespit listesinden ana şeritteki en büyük aracı seç. */
 function anaAracSec(tespitler, kareGen, kareYuk, ayar = VARSAYILAN) {
   let en = null;
-  for (const t of tespitler) {
-    if (!ARAC_SINIFLARI.includes(t.sinif) || t.skor < ayar.skorEsigi) continue;
-    const [x, y, w, h] = t.kutu;
-    const mx = (x + w / 2) / kareGen;
-    if (mx < ayar.merkezAlt || mx > ayar.merkezUst) continue; // yan şeritteki araçları alma
-    if (kaputMu(t.kutu, kareYuk, ayar)) continue;            // kendi kaputumuzu araç sanma
-    if (!en || w * h > en.kutu[2] * en.kutu[3]) en = t;
+  for (const t of adaylar(tespitler, kareGen, kareYuk, ayar)) {
+    if (!en || t.kutu[2] * t.kutu[3] > en.kutu[2] * en.kutu[3]) en = t;
   }
   return en;
 }
@@ -92,6 +98,25 @@ class FrenIzleyici {
     this.sonGorulme = -Infinity;
     this.sonTtc = Infinity;
     this.sonOran = null;
+  }
+
+  /**
+   * Takip edilen aracı seç (Aşama 8). Önceki kutuyla örtüşen aday varsa o seçilir; model öndeki aracı
+   * birkaç kare kaçırırsa (gerçek trafikte sık) başka bir araca hemen GEÇİLMEZ, kare "araç yok" sayılır.
+   * Ancak kayıp toleransı aşılınca en büyük adaya geçilir.
+   */
+  sec(tespitler, kareGen, kareYuk, t) {
+    const a = this.ayar;
+    const liste = adaylar(tespitler, kareGen, kareYuk, a);
+    const son = this.gecmis[this.gecmis.length - 1];
+    if (son && t - this.sonGorulme <= a.kayipTolerans) {
+      let en = null, enIou = a.minIoU;
+      for (const d of liste) { const v = iou(son.kutu, d.kutu); if (v >= enIou) { en = d; enIou = v; } }
+      return en;   // eşleşme yoksa null: kısa kayıp, hedef korunur
+    }
+    let en = null;
+    for (const d of liste) if (!en || d.kutu[2] * d.kutu[3] > en.kutu[2] * en.kutu[3]) en = d;
+    return en;
   }
 
   /** Bir kareyi işle. Uyarı üretilirse olay nesnesi döner, yoksa null. */
@@ -182,5 +207,5 @@ function kirmiziOrani(data, genislik, kutu, yukseklik, ayar = VARSAYILAN) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { FrenIzleyici, anaAracSec, kaputMu, kirmiziOrani, iou, ttcHesapla, VARSAYILAN, ARAC_SINIFLARI };
+  module.exports = { FrenIzleyici, anaAracSec, adaylar, kaputMu, kirmiziOrani, iou, ttcHesapla, VARSAYILAN, ARAC_SINIFLARI };
 }

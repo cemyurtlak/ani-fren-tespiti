@@ -137,7 +137,7 @@
       const oranX = video.videoWidth / kucuk.width, oranY = video.videoHeight / kucuk.height;
       const tam = tespit.map(d => ({ sinif: d.class, skor: d.score,
         kutu: [d.bbox[0] * oranX, d.bbox[1] * oranY, d.bbox[2] * oranX, d.bbox[3] * oranY] }));
-      const arac = anaAracSec(tam, video.videoWidth, video.videoHeight);
+      const arac = izleyici.sec(tam, video.videoWidth, video.videoHeight, t);
       let kirmizi = 0;
       if (arac) {
         const kutuK = [arac.kutu[0] / oranX, arac.kutu[1] / oranY, arac.kutu[2] / oranX, arac.kutu[3] / oranY];
@@ -145,7 +145,7 @@
       }
       const olay = izleyici.kare(t, arac, kirmizi);
       const d = izleyici.durum;
-      if (ham.length < HAM_AZAMI) ham.push(d ? { ...d, arac: 1, uyari: olay ? 1 : 0 } : { t, arac: 0, uyari: 0 });
+      if (ham.length < HAM_AZAMI) ham.push(d ? { ...d, arac: 1, uyari: olay ? 1 : 0, kutu: arac.kutu.map(Math.round), aday: tam.filter(x => ARAC_SINIFLARI.includes(x.sinif)).length } : { t, arac: 0, uyari: 0, aday: tam.filter(x => ARAC_SINIFLARI.includes(x.sinif)).length });
       const f = n => n === null || n === undefined ? '–' : String(n).replace('.', ',');
       gFren.classList.toggle('aktif', !!(d && d.fren));
       gYak.classList.toggle('aktif', !!(d && d.yaklasma));
@@ -235,9 +235,10 @@
   // Ham ölçüm verisi: her kare (eşikleri gerçek veriye göre ayarlamak için)
   function hamCsv() {
     const v = x => (x === null || x === undefined) ? '' : String(x).replace('.', ',');
-    const satirlar = ['saat_sn;arac;alan_px;alan_orani;ttc_sn;kirmizi;taban;artis;fren_esik;fren;yaklasma;uyari'];
+    const satirlar = ['saat_sn;arac;alan_px;alan_orani;ttc_sn;kirmizi;taban;artis;fren_esik;fren;yaklasma;uyari;kutu_x;kutu_y;kutu_w;kutu_h;aday_sayisi'];
     for (const h of ham) satirlar.push([v(h.t.toFixed(3)), h.arac, v(h.alan), v(h.oran), v(h.ttc), v(h.kirmizi), v(h.taban),
-      v(h.artis), v(h.frenEsik), h.fren ? 1 : (h.arac ? 0 : ''), h.yaklasma ? 1 : (h.arac ? 0 : ''), h.uyari].join(';'));
+      v(h.artis), v(h.frenEsik), h.fren ? 1 : (h.arac ? 0 : ''), h.yaklasma ? 1 : (h.arac ? 0 : ''), h.uyari,
+      ...(h.kutu || ['', '', '', '']), h.aday ?? ''].join(';'));
     return satirlar.join('\r\n');
   }
   function hamOzet() {
@@ -265,6 +266,11 @@
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `ham_${grup}_${Date.now()}.csv`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  });
+
+  // Ses testi: uyarı sesinin ve konuşmanın telefonda duyulduğunu kontrol etmek için
+  document.getElementById('sesTest').addEventListener('click', () => {
+    sesHazirla(); setTimeout(() => uyariGoster(), 300);
   });
 
   // Ana ekrana ekleme (Android Chrome): tarayıcı önerisini yakala ve düğmeyle sun

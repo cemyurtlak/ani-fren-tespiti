@@ -1,5 +1,16 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 8 — Gerçek ani fren kaydı incelendi; hedef takibi düzeltildi (23 Aralık 2026)
+- İstek: Sahada öndeki araç ani fren yaptı, uyarı gelmedi; ses çıkmıyor; ölçümler incelensin.
+- Bulgu (Drive ham verisi, 116 sn, 1462 kare): 61,2 sn'de fren lambası doğru algılandı, 62,1 sn'de yaklaşma (TTC 3,6) algılandı. Model öndeki
+  aracı her 3-4 karede kaçırınca uzaktaki küçük araca geçiliyor, ölçüm sıfırlanıp fren bilgisi siliniyordu. Dönüşte lamba zaten yanık
+  olduğu için %60 göreli eşik aşılamadı. Ses: uyarı olmadığı için uyarı sesi de yoktu (başlangıçtaki "Takip başladı" konuşması normal).
+- Yapılanlar: FrenIzleyici.sec(): önceki kutuyla örtüşen aday seçilir, kısa kayıpta başka araca geçilmez. Göreli lamba eşiği %30.
+  Ham kayda kutu_x/y/w/h ve aday_sayisi eklendi. "Uyarı sesini dene" düğmesi. SW onfren-v6. Rapor güncellendi.
+- Değişen dosyalar: js/fren.js, js/app.js, index.html, sw.js, test/fren_test.js, Proje_Raporu.docx/.pdf.
+- Test durumu: Gerçek kayıt yeniden oynatıldı: önceki sürüm 0 uyarı (sahadaki gibi), yeni sürüm 62,3 sn'de tek uyarı (TTC 3,3), yanlış alarm yok.
+  31/31 birim testi; uçtan uca tarayıcı testi hatasız.
+
 ## Aşama 7 — Ham ölçüm verisinin otomatik Google'a yüklenmesi (23 Aralık 2026)
 - İstek: Ölçüm verileri Google'a gidiyor sanılıyordu; incelendi mi?
 - Bulgu: E-Tablolar'da yalnızca 21 Aralık TEST satırı vardı. Sistem sadece uyarı anlarını gönderiyordu; denemelerde uyarı olmadığı için hiç veri gitmedi.

@@ -207,6 +207,36 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   ok('sönük arka lamba (120,40,45) sayılmaz', tekRenk(120, 40, 45) === 0);
 }
 
+// Gerçek trafik kaydından (23 Aralık): öndeki araç ani fren yaparken model onu her 3-4 karede bir kaçırıyor
+// ve uzaktaki küçük araç seçiliyordu. Hedef korunmalı ve tek uyarı verilmeli.
+{
+  const iz = new FrenIzleyici();
+  const uyarilar = [];
+  for (let k = 0; k < 75; k++) {
+    const t = k / 12;
+    const w = 180 + k * 6;                                      // öndeki araç hızla yaklaşıyor
+    const yakin = { sinif: 'car', skor: 0.9, kutu: [640 - w / 2, 320 - w * 0.4, w, w * 0.8] };
+    const uzak = { sinif: 'car', skor: 0.8, kutu: [520, 260, 70, 56] };
+    const kayip = k % 4 === 1;                                  // model öndeki aracı bu karede göremedi
+    const tes = kayip ? [uzak] : [yakin, uzak];
+    const sec = iz.sec(tes, 1280, 720, t);
+    const kirmizi = sec === yakin ? (t >= 2.0 ? 0.055 : 0.03) : 0.0; // lamba 2. saniyede yanıyor
+    const o = iz.kare(t, sec, kirmizi);
+    if (o) uyarilar.push(o);
+  }
+  ok('öndeki araç arada kaybolsa da hedef korunur ve ani fren yakalanır', uyarilar.length === 1);
+}
+
+// Hedef gerçekten kaybolursa (tolerans aşıldı) yeni araca geçilir
+{
+  const iz = new FrenIzleyici();
+  const a = { sinif: 'car', skor: 0.9, kutu: [600, 300, 100, 80] };
+  const b = { sinif: 'car', skor: 0.9, kutu: [300, 200, 80, 64] };
+  for (let k = 0; k < 10; k++) iz.kare(k / 12, iz.sec([a], 1280, 720, k / 12), 0);
+  ok('kısa kayıpta başka araca geçilmez', iz.sec([b], 1280, 720, 0.9) === null);
+  ok('uzun kayıptan sonra yeni araca geçilir', iz.sec([b], 1280, 720, 2.0) === b);
+}
+
 // Yardımcılar
 ok('IoU aynı kutu = 1', Math.abs(iou([0, 0, 10, 10], [0, 0, 10, 10]) - 1) < 1e-9);
 ok('IoU ayrık kutu = 0', iou([0, 0, 10, 10], [20, 20, 5, 5]) === 0);
