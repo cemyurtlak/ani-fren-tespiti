@@ -24,9 +24,15 @@ const VARSAYILAN = {
   birlesmePenceresi: 1.5,  // yaklaşma ile fren bu süre içinde birlikte görülürse uyarı (sn)
   bekleme: 3.0,            // iki uyarı arası en az süre (sn)
   kayipTolerans: 0.5,      // araç bu süreden kısa kaybolursa geçmiş korunur (sn)
+  serit: 0.3,              // merkez ağırlığı: kutu merkezi şerit ortasından bu kadar (görüntü genişliği oranı) uzaksa ağırlık 0
+  seritMerkez: 0.5,        // kendi şeridimizin görüntüdeki yatay konumu (telefon yana dönükse 0,5 değildir; elle ya da otomatik ayarlanır)
+  ogrenmeGenislik: 0.2,    // bu genişlikten büyük (yakın) takip edilen araç şerit ortasını öğretir
+  ogrenmeHizi: 0.02,       // şerit ortası öğrenme hızı (her uygun karede)
+  gecisOrani: 2.0,         // başka aday, takip edilenden bu kat daha "öndeki araç" gibiyse hedef ona geçer
+  minTabanKare: 4,
+  minGenislik: 0.08,
+  yanalKayma: 0.08,        // kutu merkezi saniyede görüntü genişliğinin bu oranından hızlı yana kayıyorsa şerit değişimi       // kutu görüntü genişliğinin bu oranından darsa (uzak araç) yaklaşma sayılmaz: TTC çok gürültülü         // fren lambası için aynı araçta en az bu kadar taban karesi (0,3–1,5 sn önce) gerekir
   minIoU: 0.2,             // ardışık kutular bu kadar örtüşmüyorsa başka araç sayılır
-  merkezAlt: 0.2,          // kutu merkezi görüntünün bu aralığı dışındaysa yan şerit sayılır
-  merkezUst: 0.8,
   bantUst: 0.05,           // lamba bandı: kutu yüksekliğinin %5'i ile %75'i arası (üçüncü stop lambası dahil)
   bantAlt: 0.75,
   kaputUst: 0.70,          // kutunun üstü görüntünün alt %30'undaysa kendi aracımızın kaputu sayılır
@@ -38,21 +44,32 @@ function kaputMu(kutu, kareYuk, ayar = VARSAYILAN) {
 }
 
 /** Ana şeritteki aday araçlar (yan şerit ve kendi kaputumuz hariç). */
-function adaylar(tespitler, kareGen, kareYuk, ayar = VARSAYILAN) {
+function adaylar(tespitler, kareGen, kareYuk, ayar = VARSAYILAN, merkez = ayar.seritMerkez) {
   return tespitler.filter(t => {
     if (!ARAC_SINIFLARI.includes(t.sinif) || t.skor < ayar.skorEsigi) return false;
     const [x, , w] = t.kutu;
     const mx = (x + w / 2) / kareGen;
-    if (mx < ayar.merkezAlt || mx > ayar.merkezUst) return false; // yan şeritteki araçları alma
+    if (Math.abs(mx - merkez) > ayar.serit) return false;        // şerit ortasından uzak (yan şerit) araçları alma
     return !kaputMu(t.kutu, kareYuk, ayar);                     // kendi kaputumuzu araç sanma
   });
 }
 
-/** Tespit listesinden ana şeritteki en büyük aracı seç. */
-function anaAracSec(tespitler, kareGen, kareYuk, ayar = VARSAYILAN) {
-  let en = null;
-  for (const t of adaylar(tespitler, kareGen, kareYuk, ayar)) {
-    if (!en || t.kutu[2] * t.kutu[3] > en.kutu[2] * en.kutu[3]) en = t;
+/**
+ * "Öndeki araç" puanı: kutu alanı × merkez ağırlığının karesi. Tam ortadaki araç tam puan alır,
+ * merkezden uzaklaştıkça puan hızla düşer; böylece yan şeritteki büyük ya da uzaktaki küçük araç seçilmez.
+ */
+function onPuani(kutu, kareGen, ayar = VARSAYILAN, merkez = ayar.seritMerkez) {
+  const mx = (kutu[0] + kutu[2] / 2) / kareGen;
+  const w = Math.max(0, 1 - Math.abs(mx - merkez) / ayar.serit);
+  return kutu[2] * kutu[3] * w * w;
+}
+
+/** Tespit listesinden en yüksek "öndeki araç" puanlı aracı seç. */
+function anaAracSec(tespitler, kareGen, kareYuk, ayar = VARSAYILAN, merkez = ayar.seritMerkez) {
+  let en = null, enP = 0;
+  for (const t of adaylar(tespitler, kareGen, kareYuk, ayar, merkez)) {
+    const p = onPuani(t.kutu, kareGen, ayar, merkez);
+    if (p > enP) { en = t; enP = p; }
   }
   return en;
 }
@@ -85,10 +102,14 @@ function ttcHesapla(alanOrani, dt) {
 class FrenIzleyici {
   constructor(ayar = {}) {
     this.ayar = { ...VARSAYILAN, ...ayar };
+    this.merkez = this.ayar.seritMerkez;   // şerit ortası (öğrenilir / elle ayarlanır)
     this.sifirla();
     this.sonUyari = -Infinity;
     this.olaylar = [];
   }
+
+  /** Şerit ortasını elle ayarla (0–1, görüntü genişliğine oran). */
+  seritAyarla(m) { this.merkez = Math.min(0.75, Math.max(0.25, m)); }
 
   sifirla() {
     this.gecmis = [];        // {t, alan, alanY, kirmizi, kutu}
@@ -107,16 +128,21 @@ class FrenIzleyici {
    */
   sec(tespitler, kareGen, kareYuk, t) {
     const a = this.ayar;
-    const liste = adaylar(tespitler, kareGen, kareYuk, a);
+    this.kareGen = kareGen;
+    const m = this.merkez;
+    const enIyi = anaAracSec(tespitler, kareGen, kareYuk, a, m);
     const son = this.gecmis[this.gecmis.length - 1];
     if (son && t - this.sonGorulme <= a.kayipTolerans) {
-      let en = null, enIou = a.minIoU;
-      for (const d of liste) { const v = iou(son.kutu, d.kutu); if (v >= enIou) { en = d; enIou = v; } }
-      return en;   // eşleşme yoksa null: kısa kayıp, hedef korunur
+      let eslesen = null, enIou = a.minIoU;
+      for (const d of adaylar(tespitler, kareGen, kareYuk, a, m)) {
+        const v = iou(son.kutu, d.kutu); if (v >= enIou) { eslesen = d; enIou = v; }
+      }
+      // Hedef korunur; ama açıkça daha "öndeki araç" gibi duran biri varsa (yanlış hedefe kilitlenmeyi önlemek için) ona geçilir
+      const ref = onPuani((eslesen || son).kutu, kareGen, a, m);
+      if (enIyi && enIyi !== eslesen && onPuani(enIyi.kutu, kareGen, a, m) > a.gecisOrani * ref) return enIyi;
+      return eslesen;   // eşleşme yoksa null: kısa kayıp, hedef korunur
     }
-    let en = null;
-    for (const d of liste) if (!en || d.kutu[2] * d.kutu[3] > en.kutu[2] * en.kutu[3]) en = d;
-    return en;
+    return enIyi;
   }
 
   /** Bir kareyi işle. Uyarı üretilirse olay nesnesi döner, yoksa null. */
@@ -136,7 +162,12 @@ class FrenIzleyici {
     const alan = arac.kutu[2] * arac.kutu[3];
     const sonAlanlar = this.gecmis.slice(-2).map(g => g.alan).concat(alan);
     const alanY = medyan(sonAlanlar); // tespit titreşimini bastırmak için son 3 karenin medyanı
-    this.gecmis.push({ t, alan, alanY, kirmizi, kutu: arac.kutu });
+    const mx = this.kareGen ? (arac.kutu[0] + arac.kutu[2] / 2) / this.kareGen : null;
+    // Şerit ortasını öğren: yakındaki (büyük) takip edilen araç neredeyse her zaman kendi şeridimizdedir
+    if (mx !== null && arac.kutu[2] >= this.kareGen * a.ogrenmeGenislik) {
+      this.merkez = Math.min(0.75, Math.max(0.25, this.merkez + a.ogrenmeHizi * (mx - this.merkez)));
+    }
+    this.gecmis.push({ t, alan, alanY, kirmizi, kutu: arac.kutu, mx });
     this.gecmis = this.gecmis.filter(g => t - g.t <= 3.0);
 
     // 1) Yaklaşma: pencere içindeki en eski kareye göre yumuşatılmış alan oranı
@@ -145,7 +176,8 @@ class FrenIzleyici {
     const dt = t - eski.t;
     const ttc = ttcHesapla(oran, dt);
     // Tehlikeli yaklaşma: mesafe, sürücüye az zaman bırakacak hızda kapanıyor (TTC eşiğin altında)
-    if (this.gecmis.length >= a.minGecmis && dt >= a.minPencere && oran >= a.minOran && ttc <= a.ttcEsigi) {
+    const yeterliBuyuk = !this.kareGen || arac.kutu[2] >= this.kareGen * a.minGenislik;
+    if (yeterliBuyuk && this.gecmis.length >= a.minGecmis && dt >= a.minPencere && oran >= a.minOran && ttc <= a.ttcEsigi) {
       this.sonYaklasma = t; this.sonTtc = ttc; this.sonOran = oran;
     }
 
@@ -154,7 +186,19 @@ class FrenIzleyici {
     const tabanOrt = taban.length ? taban.reduce((s, g) => s + g.kirmizi, 0) / taban.length : kirmizi;
     const artis = kirmizi - tabanOrt;
     const frenEsik = Math.max(a.kirmiziMinArtis, tabanOrt * a.kirmiziOranArtis);
-    this.frenSayaci = artis >= frenEsik ? this.frenSayaci + 1 : 0;
+    // Yeni seçilen araçta taban henüz oluşmadıysa fren sayılmaz (kadraja giren kırmızı gövde fren sanılmasın)
+    const tabanHazir = taban.length >= a.minTabanKare;
+    // Önümüze giren (yana kayan) araçta görünen gövde artar; bu fren sayılmaz
+    // Yana kayma hızı: penceredeki ilk 3 ve son 3 karenin merkez ortalaması (kutu titremesine karşı), saniye başına
+    const pen = this.gecmis.filter(g => t - g.t <= 1.0 && g.mx !== null);
+    let seritDegisimi = false;
+    if (pen.length >= 4) {
+      const ort = l => l.reduce((x, g) => x + g.mx, 0) / l.length;
+      const bas = pen.slice(0, 3), son3 = pen.slice(-3);
+      const sure = Math.max(0.3, son3[son3.length - 1].t - bas[0].t);
+      seritDegisimi = Math.abs(ort(son3) - ort(bas)) / sure > a.yanalKayma;
+    }
+    this.frenSayaci = tabanHazir && !seritDegisimi && artis >= frenEsik ? this.frenSayaci + 1 : 0;
     if (this.frenSayaci >= a.frenKareSayisi) { this.sonFren = t; this.sonFrenArtis = artis; }
 
     // Canlı gösterge ve ham kayıt için bu karenin ölçümleri
@@ -207,5 +251,5 @@ function kirmiziOrani(data, genislik, kutu, yukseklik, ayar = VARSAYILAN) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { FrenIzleyici, anaAracSec, adaylar, kaputMu, kirmiziOrani, iou, ttcHesapla, VARSAYILAN, ARAC_SINIFLARI };
+  module.exports = { FrenIzleyici, anaAracSec, adaylar, onPuani, kaputMu, kirmiziOrani, iou, ttcHesapla, VARSAYILAN, ARAC_SINIFLARI };
 }

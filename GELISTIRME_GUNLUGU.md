@@ -1,5 +1,21 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 9 — Saha ekran kayıtları: yanlış alarmlar giderildi (24 Aralık 2026)
+- İstek: 3 ekran kaydı (37, 161, 134 sn) gönderildi; 24 Aralık 08:17 oturumunda 5,5 dk'da 7 uyarı.
+- Bulgu: Uyarı bipi kayıtlarda var (ses çalışıyor). Uyarılar yanlıştı: takip yan şeritteki uzak taksiye kilitlenip bırakmadı
+  (Aşama 8 "hedefi koru" yan etkisi); soldan giren kırmızı pikabın gövdesi fren lambası sanıldı. Model öndeki beyaz minibüsü sık kaçırıyor.
+- Yapılanlar: Öndeki araç puanı (alan × merkez ağırlığı², ±%30); daha öndeki araç 2 kat puanla görülürse hedef değişir; kutu genişliği < %8 ise
+  yaklaşma sayılmaz; yeni hedefte en az 4 taban karesi; saniyede > %8 yana kayan araçta fren sayılmaz. SW onfren-v8. Rapor güncellendi.
+- Oynatma düzeneği (/home/claude/oynat, depoda değil): ekran kaydından kamera bölgesi (540x403 @ 90,125) kesildi, uygulama çizgileri maskelendi,
+  tfjs-node + COCO-SSD lite her kareye uygulandı (3990 kare). Sonuç: şu anki sürüm 2 yanlış alarm, yeni sürüm 0; 23 Aralık gerçek ani fren
+  hâlâ 62,3 sn'de yakalanıyor. mobilenet_v2 denendi: öndeki aracı %57 (lite %63) gördü, daha yavaş → lite'ta kalındı.
+- Ek (Cem: "bazen yan şeritteki araçları görüyor"): bir kayıtta telefon yana dönüktü, kendi şerit görüntünün sağındaydı.
+  Şerit ortası artık sabit 0,5 değil: yakın (genişlik ≥ %20) takip edilen araçtan %2 hızla öğreniliyor (0,25–0,75), ekrana dokununca elle
+  ayarlanıyor, localStorage 'fren-serit' ile hatırlanıyor; ekranda kesikli camgöbeği çizgi. SW onfren-v9.
+- Değişen dosyalar: js/fren.js, js/app.js, index.html, sw.js, test/fren_test.js, Proje_Raporu.docx/.pdf.
+- Test durumu: 37/37 birim testi; uçtan uca tarayıcı testi (dokunma ayarı 0,599 kaydedildi, JS hatası yok); oynatmada 0 yanlış alarm,
+  23 Aralık ani freni 62,3 sn'de yakalanıyor.
+
 ## Aşama 8 — Gerçek ani fren kaydı incelendi; hedef takibi düzeltildi (23 Aralık 2026)
 - İstek: Sahada öndeki araç ani fren yaptı, uyarı gelmedi; ses çıkmıyor; ölçümler incelensin.
 - Bulgu (Drive ham verisi, 116 sn, 1462 kare): 61,2 sn'de fren lambası doğru algılandı, 62,1 sn'de yaklaşma (TTC 3,6) algılandı. Model öndeki

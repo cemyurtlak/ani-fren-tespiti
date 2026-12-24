@@ -1,4 +1,4 @@
-const { FrenIzleyici, anaAracSec, kaputMu, kirmiziOrani, iou, ttcHesapla } = require('../js/fren.js');
+const { FrenIzleyici, anaAracSec, onPuani, kaputMu, kirmiziOrani, iou, ttcHesapla } = require('../js/fren.js');
 let gecen = 0, kalan = 0;
 function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞARISIZ:', ad); } }
 
@@ -236,6 +236,57 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   ok('kısa kayıpta başka araca geçilmez', iz.sec([b], 1280, 720, 0.9) === null);
   ok('uzun kayıptan sonra yeni araca geçilir', iz.sec([b], 1280, 720, 2.0) === b);
 }
+
+// 24 Aralık saha kaydı: takip yandaki küçük taksiye kilitlenmişti, tam öndeki minibüs görülünce ona geçilmeli
+{
+  const iz = new FrenIzleyici();
+  const taksi = { sinif: 'car', skor: 0.9, kutu: [160, 300, 50, 40] };       // sol tarafta, uzakta
+  const minibus = { sinif: 'truck', skor: 0.8, kutu: [560, 220, 180, 170] };   // tam ortada, yakında
+  for (let k = 0; k < 6; k++) iz.kare(k / 12, iz.sec([taksi], 1280, 720, k / 12), 0);   // minibüs görülmüyor
+  ok('öndeki araç görününce yandaki küçük araçtan ona geçilir', iz.sec([taksi, minibus], 1280, 720, 0.5) === minibus);
+}
+
+// Kadraja yandan giren kırmızı gövdeli araç (24 Aralık kırmızı pikap) fren sayılmaz
+{
+  const iz = new FrenIzleyici();
+  let n = 0;
+  for (let k = 0; k < 30; k++) {
+    const t = k / 12;
+    const w = 200 + k * 12;                         // görünen kısmı büyüyor
+    const cx = 330 + k * 12;                        // soldan ortaya doğru kayıyor (şerit değiştiriyor)
+    const kirmizi = Math.min(0.4, 0.05 + k * 0.02); // gövde göründükçe kırmızı artıyor
+    const sec = iz.sec([{ sinif: 'truck', skor: 0.9, kutu: [cx - w / 2, 250, w, w * 0.6] }], 1280, 720, t);
+    if (iz.kare(t, sec, sec ? kirmizi : 0)) n++;
+  }
+  ok('kadraja giren kırmızı gövde uyarı vermez', n === 0);
+}
+
+// Uzaktaki küçük araç (genişlik < %8) yaklaşma sayılmaz
+{
+  const iz = new FrenIzleyici();
+  let n = 0;
+  for (let k = 0; k < 60; k++) {
+    const t = k / 12; const w = 30 + k * 1.2;       // 1280'lik görüntüde 30–100 px
+    const sec = iz.sec([{ sinif: 'car', skor: 0.9, kutu: [640 - w / 2, 300, w, w * 0.8] }], 1280, 720, t);
+    if (iz.kare(t, sec, t >= 2 && t < 3 ? 0.03 : 0.0)) n++;
+  }
+  ok('uzaktaki küçük araçta uyarı yok', n === 0);
+}
+
+// Telefon yana dönük: kendi şeridimiz görüntünün sağında (%68). Yakın araçtan şerit ortası öğrenilir,
+// sonra sol taraftaki (görüntü ortasına yakın) yan şerit aracı yerine kendi şeridimizdeki araç seçilir.
+{
+  const iz = new FrenIzleyici();
+  const yakin = { sinif: 'car', skor: 0.9, kutu: [870 - 150, 300, 300, 240] };   // merkez %68, genişlik %23
+  for (let k = 0; k < 150; k++) iz.kare(k / 12, iz.sec([yakin], 1280, 720, k / 12), 0);
+  ok('şerit ortası yakın araçtan öğrenilir', Math.abs(iz.merkez - 0.68) < 0.04);
+  const iz2 = new FrenIzleyici(); iz2.seritAyarla(0.68);
+  const kendi = { sinif: 'car', skor: 0.9, kutu: [870 - 60, 280, 120, 96] };       // bizim şerit, uzakta
+  const yan = { sinif: 'car', skor: 0.9, kutu: [560 - 70, 280, 140, 112] };        // görüntü ortasında ama yan şerit
+  ok('elle ayarlanan şerit ortasına göre kendi şeridimizdeki araç seçilir', iz2.sec([yan, kendi], 1280, 720, 0) === kendi);
+}
+
+ok('ortadaki araç puanı yandakinden yüksek', onPuani([560, 200, 160, 120], 1280) > onPuani([100, 200, 300, 200], 1280));
 
 // Yardımcılar
 ok('IoU aynı kutu = 1', Math.abs(iou([0, 0, 10, 10], [0, 0, 10, 10]) - 1) < 1e-9);

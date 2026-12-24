@@ -150,6 +150,10 @@
         baglam.strokeStyle = d === arac ? '#ffcc00' : '#5fd0ff';
         baglam.strokeRect(x, y, w, h);
       }
+      // Şerit ortası (kesikli camgöbeği çizgi): telefon yana dönükse ekrana dokunup düzeltilebilir
+      const sx = izleyici.merkez * tuval.width;
+      baglam.save(); baglam.setLineDash([16, 12]); baglam.lineWidth = 3; baglam.strokeStyle = 'rgba(0,229,255,0.8)';
+      baglam.beginPath(); baglam.moveTo(sx, tuval.height * 0.25); baglam.lineTo(sx, tuval.height); baglam.stroke(); baglam.restore();
       if (arac) {
         const [x, y, w, h] = arac.kutu, A = izleyici.ayar;
         baglam.lineWidth = 2; baglam.strokeStyle = '#ff4d4d';
@@ -172,6 +176,8 @@
       await kameraAc();
       await modeliYukle();
       izleyici = new FrenIzleyici();
+      const kayitliSerit = parseFloat(localStorage.getItem('fren-serit'));
+      if (kayitliSerit > 0) izleyici.seritAyarla(kayitliSerit);   // önceki sürüşte ayarlanan/öğrenilen şerit ortası
       ham = []; hamBtn.disabled = true;
       oturumBas = new Date().toISOString();
       oturum = oturumBas.replace(/[-:T]/g, '').slice(0, 14) + '_' + Math.random().toString(36).slice(2, 6);
@@ -196,7 +202,20 @@
     }
   });
 
+  // Ekrana dokunma: dokunulan yer kendi şeridimizin ortası olur (öndeki araca dokunmak yeterli)
+  video.parentElement.addEventListener('click', e => {
+    if (!izleyici || !video.videoWidth) return;
+    const r = video.getBoundingClientRect();
+    const olcek = Math.max(r.width / video.videoWidth, r.height / video.videoHeight);   // object-fit: cover
+    const bosluk = (r.width - video.videoWidth * olcek) / 2;
+    const m = (e.clientX - r.left - bosluk) / olcek / video.videoWidth;
+    izleyici.seritAyarla(m);
+    localStorage.setItem('fren-serit', izleyici.merkez.toFixed(3));
+    durum(`Şerit ortası ayarlandı (%${Math.round(izleyici.merkez * 100)})`, '#00b8d4');
+  });
+
   durdurBtn.addEventListener('click', () => {
+    if (izleyici) localStorage.setItem('fren-serit', izleyici.merkez.toFixed(3));   // öğrenilen değeri sakla
     calisiyor = false; donguNo++;
     kameraKapat();
     kilitBirak();
