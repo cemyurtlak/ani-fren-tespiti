@@ -176,6 +176,7 @@
       await kameraAc();
       await modeliYukle();
       izleyici = new FrenIzleyici();
+      if (!localStorage.getItem('fren-serit-elle')) localStorage.removeItem('fren-serit');   // eski sürümün kaydettiği öğrenilmiş değer
       const kayitliSerit = parseFloat(localStorage.getItem('fren-serit'));
       if (kayitliSerit > 0) izleyici.seritAyarla(kayitliSerit);   // önceki sürüşte ayarlanan/öğrenilen şerit ortası
       ham = []; hamBtn.disabled = true;
@@ -211,11 +212,11 @@
     const m = (e.clientX - r.left - bosluk) / olcek / video.videoWidth;
     izleyici.seritAyarla(m);
     localStorage.setItem('fren-serit', izleyici.merkez.toFixed(3));
+    localStorage.setItem('fren-serit-elle', '1');
     durum(`Şerit ortası ayarlandı (%${Math.round(izleyici.merkez * 100)})`, '#00b8d4');
   });
 
   durdurBtn.addEventListener('click', () => {
-    if (izleyici) localStorage.setItem('fren-serit', izleyici.merkez.toFixed(3));   // öğrenilen değeri sakla
     calisiyor = false; donguNo++;
     kameraKapat();
     kilitBirak();

@@ -24,10 +24,15 @@ const VARSAYILAN = {
   birlesmePenceresi: 1.5,  // yaklaşma ile fren bu süre içinde birlikte görülürse uyarı (sn)
   bekleme: 3.0,            // iki uyarı arası en az süre (sn)
   kayipTolerans: 0.5,      // araç bu süreden kısa kaybolursa geçmiş korunur (sn)
-  serit: 0.3,              // merkez ağırlığı: kutu merkezi şerit ortasından bu kadar (görüntü genişliği oranı) uzaksa ağırlık 0
+  // Şerit kuralı (Aşama 10): araç merkezinin şerit ortasına uzaklığı, aracın KENDİ kutu genişliğiyle ölçülür.
+  // Öndeki araç ~1 araç genişliğinden yakındır; yan şeritteki araç ~1,5–2 araç genişliği uzaktadır.
+  // Bu ölçüt mesafeden ve telefonun dikey/yatay takılmasından etkilenmez.
+  seritKutu: 1.2,          // uzaklık / kutu genişliği bundan büyükse aday değil, ağırlık 0
   seritMerkez: 0.5,        // kendi şeridimizin görüntüdeki yatay konumu (telefon yana dönükse 0,5 değildir; elle ya da otomatik ayarlanır)
-  ogrenmeGenislik: 0.2,    // bu genişlikten büyük (yakın) takip edilen araç şerit ortasını öğretir
-  ogrenmeHizi: 0.02,       // şerit ortası öğrenme hızı (her uygun karede)
+  ogrenmeGenislik: 0.12,   // bu genişlikten büyük (yakın) takip edilen araç şerit ortasını öğretir
+  ogrenmeUzaklik: 0.4,     // ... ve yalnızca şerit ortasına bu kadar (araç genişliği cinsinden) yakınsa (yan şerit aracı öğretmesin)
+  ogrenmeHizi: 0.005,      // şerit ortası öğrenme hızı (her uygun karede), çok yavaş
+  ogrenmeSapma: 0.1,       // otomatik öğrenme, başlangıç/elle ayarlanan değerden en fazla bu kadar uzaklaşabilir
   gecisOrani: 2.0,         // başka aday, takip edilenden bu kat daha "öndeki araç" gibiyse hedef ona geçer
   minTabanKare: 4,
   minGenislik: 0.08,
@@ -48,8 +53,8 @@ function adaylar(tespitler, kareGen, kareYuk, ayar = VARSAYILAN, merkez = ayar.s
   return tespitler.filter(t => {
     if (!ARAC_SINIFLARI.includes(t.sinif) || t.skor < ayar.skorEsigi) return false;
     const [x, , w] = t.kutu;
-    const mx = (x + w / 2) / kareGen;
-    if (Math.abs(mx - merkez) > ayar.serit) return false;        // şerit ortasından uzak (yan şerit) araçları alma
+    const uzaklik = Math.abs(x + w / 2 - merkez * kareGen) / w;   // araç genişliği cinsinden
+    if (uzaklik > ayar.seritKutu) return false;                   // yan şerit aracı
     return !kaputMu(t.kutu, kareYuk, ayar);                     // kendi kaputumuzu araç sanma
   });
 }
@@ -59,8 +64,8 @@ function adaylar(tespitler, kareGen, kareYuk, ayar = VARSAYILAN, merkez = ayar.s
  * merkezden uzaklaştıkça puan hızla düşer; böylece yan şeritteki büyük ya da uzaktaki küçük araç seçilmez.
  */
 function onPuani(kutu, kareGen, ayar = VARSAYILAN, merkez = ayar.seritMerkez) {
-  const mx = (kutu[0] + kutu[2] / 2) / kareGen;
-  const w = Math.max(0, 1 - Math.abs(mx - merkez) / ayar.serit);
+  const uzaklik = Math.abs(kutu[0] + kutu[2] / 2 - merkez * kareGen) / kutu[2];
+  const w = Math.max(0, 1 - uzaklik / ayar.seritKutu);
   return kutu[2] * kutu[3] * w * w;
 }
 
@@ -103,13 +108,14 @@ class FrenIzleyici {
   constructor(ayar = {}) {
     this.ayar = { ...VARSAYILAN, ...ayar };
     this.merkez = this.ayar.seritMerkez;   // şerit ortası (öğrenilir / elle ayarlanır)
+    this.cipa = this.merkez;               // otomatik öğrenmenin bağlı olduğu değer (elle ayar)
     this.sifirla();
     this.sonUyari = -Infinity;
     this.olaylar = [];
   }
 
   /** Şerit ortasını elle ayarla (0–1, görüntü genişliğine oran). */
-  seritAyarla(m) { this.merkez = Math.min(0.75, Math.max(0.25, m)); }
+  seritAyarla(m) { this.merkez = this.cipa = Math.min(0.8, Math.max(0.2, m)); }
 
   sifirla() {
     this.gecmis = [];        // {t, alan, alanY, kirmizi, kutu}
@@ -164,8 +170,10 @@ class FrenIzleyici {
     const alanY = medyan(sonAlanlar); // tespit titreşimini bastırmak için son 3 karenin medyanı
     const mx = this.kareGen ? (arac.kutu[0] + arac.kutu[2] / 2) / this.kareGen : null;
     // Şerit ortasını öğren: yakındaki (büyük) takip edilen araç neredeyse her zaman kendi şeridimizdedir
-    if (mx !== null && arac.kutu[2] >= this.kareGen * a.ogrenmeGenislik) {
-      this.merkez = Math.min(0.75, Math.max(0.25, this.merkez + a.ogrenmeHizi * (mx - this.merkez)));
+    if (mx !== null && arac.kutu[2] >= this.kareGen * a.ogrenmeGenislik &&
+        Math.abs(mx - this.merkez) * this.kareGen / arac.kutu[2] <= a.ogrenmeUzaklik) {
+      const yeni = this.merkez + a.ogrenmeHizi * (mx - this.merkez);
+      this.merkez = Math.min(this.cipa + a.ogrenmeSapma, Math.max(this.cipa - a.ogrenmeSapma, yeni));
     }
     this.gecmis.push({ t, alan, alanY, kirmizi, kutu: arac.kutu, mx });
     this.gecmis = this.gecmis.filter(g => t - g.t <= 3.0);

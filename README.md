@@ -27,8 +27,9 @@ telefonu tutarak yapılır. Uyarı "olası ani fren" anlamına gelir; kesin öl�
 
 ## Nasıl çalışır
 1. **Tespit:** TensorFlow.js + COCO-SSD (lite_mobilenet_v2) her karede araçları bulur.
-2. **Şerit ortası:** Telefon yana dönükse ekranda önünüzdeki araca bir kez dokunun (kesikli camgöbeği çizgi). Uygulama yakındaki
-   araçlardan da kendiliğinden ince ayar yapar ve değeri hatırlar.
+2. **Şerit ortası:** Telefon yana dönükse ekranda önünüzdeki araca bir kez dokunun (kesikli camgöbeği çizgi); bu ayar hatırlanır.
+   Uygulama tam ortadaki yakın araçlardan yalnızca küçük (±%10) ince ayar yapar. Bir araç, merkezi şerit ortasına kendi genişliğinin
+   1,2 katından uzaksa yan şeritte sayılır (telefonun dikey/yatay takılmasından etkilenmez).
 2b. **Ana şerit:** Görüntünün ortasındaki en büyük araç seçilir (yan şeritler ve görüntünün en altındaki kendi kaputumuz alınmaz).
 3. **Takip:** Her karede önceki kutuyla örtüşen (IoU ≥ 0,2) aday seçilir. Model öndeki aracı birkaç kare kaçırırsa başka
    araca geçilmez; 0,5 saniyeden uzun kayıpta ortadaki en büyük araca geçilir.

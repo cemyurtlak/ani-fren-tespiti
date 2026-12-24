@@ -1,5 +1,17 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 10 — Dikey telefon ve şerit ortası kısır döngüsü (25 Aralık 2026)
+- İstek: Yeni ekran kaydı (118 sn) ve yeni verilerin incelenmesi.
+- Bulgu: 24 Aralık 17:11 oturumunda (116 sn) 64,6 sn'de 1 uyarı — yanlış alarm. Telefon dikey takılmış (720 genişlik); bizim şerit boştu,
+  takip edilen kutu sağ şeritte fren yapan Citroën (merkez %76, genişlik 129 px → şerit ortasına 1,47 araç genişliği). Şerit kuralı görüntü
+  genişliğine göre (±%30) olduğu için dikey görüntüde yan şerit aracı aday sayıldı. Ayrıca oynatmada şerit ortası öğrenmesinin yan şerit
+  araçlarını izleyerek 0,50'den 0,75'e kaydığı (kısır döngü) ve Durdur'da bu değerin telefona kaydedildiği görüldü. 17:10 oturumu: uyarı yok.
+- Yapılanlar: Şerit kuralı araç genişliğine göre (|merkez − şerit ortası| / kutu genişliği ≤ 1,2); puan ağırlığı da buna göre.
+  Otomatik öğrenme yalnızca şerit ortasına ≤ 0,4 araç genişliği yakın araçlardan, 0,005 hızla ve elle ayar/başlangıçtan en fazla ±0,1.
+  Öğrenilen değer artık kaydedilmiyor; yalnızca dokunarak yapılan elle ayar saklanıyor (fren-serit-elle), eski kayıtlı değer temizleniyor. SW onfren-v10.
+- Değişen dosyalar: js/fren.js, js/app.js, sw.js, test/fren_test.js, Proje_Raporu.docx/.pdf.
+- Test durumu: 39/39 birim testi. Gerçek model oynatması (4 video, 5400 kare): yeni sürüm 0 yanlış alarm; 23 Aralık ani freni 62,3 sn'de yakalanıyor.
+
 ## Aşama 9 — Saha ekran kayıtları: yanlış alarmlar giderildi (24 Aralık 2026)
 - İstek: 3 ekran kaydı (37, 161, 134 sn) gönderildi; 24 Aralık 08:17 oturumunda 5,5 dk'da 7 uyarı.
 - Bulgu: Uyarı bipi kayıtlarda var (ses çalışıyor). Uyarılar yanlıştı: takip yan şeritteki uzak taksiye kilitlenip bırakmadı

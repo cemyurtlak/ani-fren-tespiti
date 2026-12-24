@@ -231,7 +231,7 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
 {
   const iz = new FrenIzleyici();
   const a = { sinif: 'car', skor: 0.9, kutu: [600, 300, 100, 80] };
-  const b = { sinif: 'car', skor: 0.9, kutu: [300, 200, 80, 64] };
+  const b = { sinif: 'car', skor: 0.9, kutu: [600, 200, 80, 64] };   // aynı şeritte, başka araç (örtüşmüyor)
   for (let k = 0; k < 10; k++) iz.kare(k / 12, iz.sec([a], 1280, 720, k / 12), 0);
   ok('kısa kayıpta başka araca geçilmez', iz.sec([b], 1280, 720, 0.9) === null);
   ok('uzun kayıptan sonra yeni araca geçilir', iz.sec([b], 1280, 720, 2.0) === b);
@@ -279,11 +279,31 @@ function ok(ad, kosul) { if (kosul) gecen++; else { kalan++; console.log('BAŞAR
   const iz = new FrenIzleyici();
   const yakin = { sinif: 'car', skor: 0.9, kutu: [870 - 150, 300, 300, 240] };   // merkez %68, genişlik %23
   for (let k = 0; k < 150; k++) iz.kare(k / 12, iz.sec([yakin], 1280, 720, k / 12), 0);
-  ok('şerit ortası yakın araçtan öğrenilir', Math.abs(iz.merkez - 0.68) < 0.04);
+  ok('şerit ortası otomatik olarak yalnızca sınırlı kayar (en fazla 0,1)', iz.merkez <= 0.6 + 1e-9);
+  // Kısır döngü (24 Aralık akşam kaydı): yan şeritteki araçlar şerit ortasını kendine çekmemeli
+  const iz3 = new FrenIzleyici();
+  for (let k = 0; k < 600; k++) {
+    const w = 160, yan = { sinif: 'car', skor: 0.9, kutu: [500 + 0.95 * w - w / 2 + 160, 300, w, 120] };
+    iz3.kare(k / 12, iz3.sec([yan], 1280, 720, k / 12), 0);
+  }
+  ok('yan şerit aracı şerit ortasını kaydırmaz', Math.abs(iz3.merkez - 0.5) < 0.02);
   const iz2 = new FrenIzleyici(); iz2.seritAyarla(0.68);
   const kendi = { sinif: 'car', skor: 0.9, kutu: [870 - 60, 280, 120, 96] };       // bizim şerit, uzakta
   const yan = { sinif: 'car', skor: 0.9, kutu: [560 - 70, 280, 140, 112] };        // görüntü ortasında ama yan şerit
   ok('elle ayarlanan şerit ortasına göre kendi şeridimizdeki araç seçilir', iz2.sec([yan, kendi], 1280, 720, 0) === kendi);
+}
+
+// 24 Aralık akşam kaydı (dikey telefon, 720 genişlik): şeridimiz boş, sağ şeritte fren yapan araç yaklaşıyor -> aday değil
+{
+  const iz = new FrenIzleyici();
+  let n = 0;
+  for (let k = 0; k < 40; k++) {
+    const t = k / 12, w = 100 + k * 3.5;
+    const sag = { sinif: 'car', skor: 0.9, kutu: [550 - w / 2, 640, w, w * 0.72] };   // merkez x=550, uzaklık ≈ 1,5–2 araç genişliği
+    const sec = iz.sec([sag], 720, 1280, t);
+    if (iz.kare(t, sec, sec ? (t > 1 ? 0.012 : 0.008) : 0)) n++;
+  }
+  ok('dikey telefonda yan şeritteki fren yapan araç uyarı vermez', n === 0);
 }
 
 ok('ortadaki araç puanı yandakinden yüksek', onPuani([560, 200, 160, 120], 1280) > onPuani([100, 200, 300, 200], 1280));
