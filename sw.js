@@ -1,4 +1,4 @@
-const CACHE = 'onfren-v10';
+const CACHE = 'onfren-v11';
 const DOSYALAR = ['./', './index.html', './js/fren.js', './js/app.js', './js/config.js', './js/kayit.js',
   './manifest.webmanifest', './ikon-192.png', './ikon-512.png'];
 // Önbelleğe alınabilecek dış kaynaklar: kütüphaneler (jsDelivr) ve model dosyaları (Google depolama)

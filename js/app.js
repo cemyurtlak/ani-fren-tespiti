@@ -35,44 +35,66 @@
   // Bu yüzden ses bağlamı "Başlat" dokunuşunda bir kez açılır ve tüm uyarılarda kullanılır.
   function sesHazirla() {
     try {
-      if (!sesBaglami) sesBaglami = new (window.AudioContext || window.webkitAudioContext)();
+      if (!sesBaglami) sesBaglami = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
       if (sesBaglami.state === 'suspended') sesBaglami.resume();
+      // Sessiz "canlı tutma" sesi: Android ses çıkışı bir süre sessiz kalınca kapanır ve ilk bip
+      // yarım saniyeye kadar gecikir. Duyulmayacak kadar kısık sürekli bir ses çıkışı açık tutar.
+      if (!sesBaglami._canli) {
+        const o = sesBaglami.createOscillator(), g = sesBaglami.createGain();
+        o.frequency.value = 30; g.gain.value = 0.0001; o.connect(g); g.connect(sesBaglami.destination); o.start();
+        sesBaglami._canli = o;
+      }
     } catch (e) { sesBaglami = null; }
   }
 
+  // Bipleri hemen çalar; sesin hoparlörden çıkmasına kalan süreyi (sn) döndürür.
   function sesCal() {
     try {
-      if (sesBaglami) {
-        if (sesBaglami.state === 'suspended') sesBaglami.resume();
-        const o = sesBaglami.createOscillator(), g = sesBaglami.createGain(), s = sesBaglami.currentTime;
-        o.type = 'square'; o.frequency.value = 880; o.connect(g); g.connect(sesBaglami.destination);
-        for (let i = 0; i < 4; i++) {                     // dört kısa, güçlü bip: bip bip bip bip
-          g.gain.setValueAtTime(0.9, s + i * 0.3); g.gain.setValueAtTime(0, s + i * 0.3 + 0.18);
-        }
-        o.start(s); o.stop(s + 1.2);
+      if (!sesBaglami) return 0;
+      const o = sesBaglami.createOscillator(), g = sesBaglami.createGain(), s = sesBaglami.currentTime;
+      o.type = 'square'; o.frequency.value = 880; o.connect(g); g.connect(sesBaglami.destination);
+      g.gain.setValueAtTime(0, s);
+      for (let i = 0; i < 4; i++) {                     // dört kısa, güçlü bip: bip bip bip bip
+        g.gain.setValueAtTime(0.9, s + i * 0.3); g.gain.setValueAtTime(0, s + i * 0.3 + 0.18);
       }
-    } catch (e) {}
+      o.start(s); o.stop(s + 1.2);
+      const gecikme = (sesBaglami.outputLatency || 0) + (sesBaglami.baseLatency || 0);
+      return Math.min(Math.max(gecikme, 0), 0.3);
+    } catch (e) { return 0; }
   }
 
-  function uyariGoster() {
+  function ekraniAc() {
     uyariEkrani.classList.add('acik');
-    sesCal();
     clearTimeout(uyariZamanlayici);
     uyariZamanlayici = setTimeout(() => uyariEkrani.classList.remove('acik'), 3000);
-    if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200, 100, 200]);
+  }
+
+  // Ses öncelikli: önce bip başlatılır, kırmızı ekran sesin hoparlörden çıktığı ana denk getirilir.
+  function uyariGoster() {
+    const baslat = () => {
+      const gecikme = sesCal();
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200, 100, 200]);
+      if (gecikme > 0.01) setTimeout(ekraniAc, gecikme * 1000); else ekraniAc();
+    };
+    if (sesBaglami && sesBaglami.state !== 'running') {
+      // Askıya alınmış ses bağlamı: açılmasını bekle (en çok 0,3 sn), ses ve ekran birlikte gelsin
+      let oldu = false; const bir = () => { if (!oldu) { oldu = true; baslat(); } };
+      sesBaglami.resume().then(bir, bir); setTimeout(bir, 300);
+    } else baslat();
   }
 
   function olayEkle(o) {
     o.zaman = new Date().toISOString();
     o.grup = grupEl.value.trim();
     olaylar.push(o);
-    if (window.FrenKayit) window.FrenKayit.olayKaydet(o, o.grup, video);
+    uyariGoster();                       // önce uyarı: ses ve kırmızı ekran beklemeden
     if (olaylar.length === 1) olayTablosu.innerHTML = '';
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${o.t.toFixed(1)}</td><td>x${o.oran}</td><td>${o.kirmiziArtis}</td><td>${o.ttc ?? '-'}</td>`;
     olayTablosu.prepend(tr);
     indirBtn.disabled = false;
-    uyariGoster();
+    // Kayıt (fotoğraf + gönderim) uyarıdan sonra yapılır; uyarıyı geciktirmesin
+    if (window.FrenKayit) setTimeout(() => window.FrenKayit.olayKaydet(o, o.grup, video), 50);
   }
 
   async function modeliYukle() {
