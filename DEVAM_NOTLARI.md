@@ -45,6 +45,7 @@ README.md, GELISTIRME_GUNLUGU.md ve bu dosyayı okuyun.
 - Gece arka lambalar sürekli yanık olduğundan fren lambası artışı daha az belirgin olabilir.
 - `config.js` içindeki token herkese açık sayfada görünür; kötü niyetli biri sahte kayıt gönderebilir (okul projesi için kabul edildi).
 - Yan şeritte ya da karşıdan gelen araçlar ana şerit filtresiyle elenir ama her yol geometrisinde doğru değildir.
+- 25 Aralık saha uyarısı doğruydu ama lamba artışı eşiğe yakındı (0,026 / 0,015) ve öncesinde takip ~0,6 sn koptu (taban sıfırlandı). Yakın takipte kayıp toleransı (0,5 sn) ve taban sıfırlaması kontrollü denemelerde tekrar izlenmeli.
 
 ## Sonraki adımlar
 0. Saha testinden sonra rapordaki kırmızı Tablo 6 ve Tablo 7 gerçek verilerle değiştirilmeli, H1–H4 sonuçları

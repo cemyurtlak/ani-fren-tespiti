@@ -1,5 +1,15 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 11 — 25 Aralık 2026: Saha doğrulaması (v10)
+**İstek:** "Sanırım çalıştı" — 137 sn sürüş ekran kaydı ve otomatik yüklenen veriler incelensin.
+**Yapılanlar:**
+- Oturum 20261225052238_y8ya: 1736 kare, 12,9 kare/s, 1 uyarı (102,26 sn).
+- Uyarı fotoğrafı + ham CSV incelendi: hedef kendi şeritteki öndeki otomobil (merkez %47), stop lambaları yanık, alan 1 sn'de ~2000→4000 px, TTC 3,7 sn (sonra en düşük 1,75). Lamba artışı 0,026 (eşik 0,015). **Doğru uyarı.** Yan şerit kaynaklı yanlış alarm yok.
+- Not: uyarıdan hemen önce takip ~0,6 sn koptu (taban sıfırlandı); lamba artışı eşiğe yakın. Ekran kaydının yeniden oynatılmasında 102 sn'deki uyarı çıkmadı, 11,5 sn'de çok yakın öndeki araç için bir uyarı çıktı (ekran kaydı düşük çözünürlüklü; sahadaki ham veri esas alınır).
+- Rapor Bölüm 5.4'e ikinci gerçek tespit eklendi, özet güncellendi (17 sayfa, özet 239 kelime).
+**Değişen dosyalar:** GELISTIRME_GUNLUGU.md, rapor (Proje_Raporu.docx/.pdf). Kod değişmedi.
+**Test:** 39 birim testi geçiyor (kod değişmedi).
+
 ## Aşama 10 — Dikey telefon ve şerit ortası kısır döngüsü (25 Aralık 2026)
 - İstek: Yeni ekran kaydı (118 sn) ve yeni verilerin incelenmesi.
 - Bulgu: 24 Aralık 17:11 oturumunda (116 sn) 64,6 sn'de 1 uyarı — yanlış alarm. Telefon dikey takılmış (720 genişlik); bizim şerit boştu,
