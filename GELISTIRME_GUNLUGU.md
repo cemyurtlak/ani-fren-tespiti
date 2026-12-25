@@ -1,5 +1,14 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 13 — 25 Aralık 2026: Uyarı sesi gecikmesi + jüri videosu düzeltmeleri
+**İstek:** Kırmızı ekran sesten önce geliyor, ses öncelikli olsun; videoda tarih olmasın, "nasıl çalışır" sahnesi çıksın, bipler kırmızı ekranla tam çakışsın, açılışta yazılımın gerçek trafikte gösterileceği belirtilsin; ElevenLabs ile öğrenci/çocuk sesi seslendirme (önce ses örneği).
+**Yapılanlar:**
+- Ekran kaydında bip, kırmızı ekrandan yaklaşık 0,6 sn sonra geliyordu. Düzeltme (js/app.js): uyarı olay kaydından (fotoğraf + gönderim) önce çalışıyor; bipler önce başlatılıp kırmızı ekran sesin hoparlöre ulaştığı ana (outputLatency, en çok 0,3 sn) denk getiriliyor; ses bağlamı askıdaysa açılması beklenip ses ve ekran birlikte veriliyor; duyulmayacak kısıklıkta sürekli bir "canlı tutma" sesi Android ses çıkışının kapanmasını önlüyor. sw.js önbelleği onfren-v11.
+- Jüri videosu yeniden üretildi: 1 dk 28 sn, 7,3 MB. Açılış gerçek ekran kaydı üzerinde ("Bu videoda yazılımımızı gerçek trafikte çalışırken göreceksiniz"), tarih yok, "nasıl çalışır" sahnesi yok, bipler kırmızı ekranın ilk karesinde başlıyor (ölçüldü).
+- ElevenLabs: çocuk sesi tasarımı ElevenLabs güvenlik kuralı nedeniyle engellendi; en yakın genç kız sesiyle ("Ece") örnek üretildi. Tam seslendirme için kredi yetersiz (kalan ~49).
+**Değişen dosyalar:** js/app.js, sw.js, GELISTIRME_GUNLUGU.md, DEVAM_NOTLARI.md; video.
+**Test:** 39 birim testi geçti; uçtan uca test 2 uyarı + 2 kayıt gönderimi, JS hatası yok; ses testi bip başlatıyor, konuşma yok.
+
 ## Aşama 12 — 25 Aralık 2026: Rapora aşama görselleri + jüri videosu
 **İstek:** Testlerin ekran görüntüleri aşama aşama rapora konsun; tüm videolarla kurallara uygun jüri videosu hazırlansın.
 **Yapılanlar:**

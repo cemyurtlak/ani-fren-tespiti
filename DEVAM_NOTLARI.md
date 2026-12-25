@@ -38,6 +38,7 @@ README.md, GELISTIRME_GUNLUGU.md ve bu dosyayı okuyun.
 - E2E test (depoda değil): sahte kamera videosu + başsız Chrome; gerekirse yeniden kurulabilir.
 
 ## Bilinen sorunlar / riskler
+- Uyarı sesi gecikmesi Aşama 13'te düzeltildi; sahada telefonla tekrar doğrulanmalı (ekran kaydında bip ile kırmızı ekran aynı anda olmalı).
 - Kırmızı eşik gece, yağmur ve kırmızı araçlarda yanılabilir.
 - Telefonda kare hızı düşük olabilir; model yükleme süresi ölçülmedi.
 - iPhone'da ses Başlat dokunuşunda açılıyor (Aşama 3); gerçek iPhone'da henüz doğrulanmadı.
@@ -48,7 +49,7 @@ README.md, GELISTIRME_GUNLUGU.md ve bu dosyayı okuyun.
 - 25 Aralık saha uyarısı doğruydu ama lamba artışı eşiğe yakındı (0,026 / 0,015) ve öncesinde takip ~0,6 sn koptu (taban sıfırlandı). Yakın takipte kayıp toleransı (0,5 sn) ve taban sıfırlaması kontrollü denemelerde tekrar izlenmeli.
 
 ## Sonraki adımlar
-- Jüri videosu (AniFrenTespiti.mp4) hazır; kontrollü deneme görüntüleri gelince Aşama 6 sahnesi eklenip yeniden üretilebilir (3 dk / 10 MB sınırı, plakalar bulanık, müzik yok).
+- Jüri videosu (AniFrenTespiti.mp4) hazır, videoda tarih kullanılmaz; seslendirme ElevenLabs genç kız sesiyle eklenecek (kredi gerekiyor). Çocuk sesi tasarımı ElevenLabs'ta engelli. kontrollü deneme görüntüleri gelince Aşama 6 sahnesi eklenip yeniden üretilebilir (3 dk / 10 MB sınırı, plakalar bulanık, müzik yok).
 0. Saha testinden sonra rapordaki kırmızı Tablo 6 ve Tablo 7 gerçek verilerle değiştirilmeli, H1–H4 sonuçları
    Sonuç ve Tartışma bölümüne yazılmalı. 2204-A son başvuru: 4 Ocak 2027, 17:30.
 1. Gerçek telefonda (Android + iPhone) kamera, kare hızı ve model yükleme süresini ölç.
