@@ -1,5 +1,10 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 15 — 25 Aralık 2026: "İki gerçek fren yakalandı" ifadesi kaldırıldı
+**İstek:** Videoda ve raporda "şu ana kadar iki gerçek freni doğru yakaladık" denmesin; videodaki "Şu ana kadar ölçülenler" bölümü kaldırılsın, doğrudan teşekküre geçilsin.
+**Yapılanlar:** Videodan sonuçlar sahnesi ve o cümlenin seslendirmesi çıkarıldı (1 dk 44 sn, 8,4 MB). Raporda özetteki "düzeltilmiş sürüm sonraki sürüşte öndeki aracın frenini sahada doğru uyarmıştır" ve Bölüm 5.4'teki "ikinci kez doğru yakalamış" cümleleri çıkarıldı (özet 229 kelime, 18 sayfa).
+**Değişen dosyalar:** rapor, jüri videosu.
+
 ## Aşama 14 — 25 Aralık 2026: Jüri videosuna üç sesli seslendirme
 **İstek:** Üç ElevenLabs sesinin (Ece, Aylin, Derya) üçü de kullanılsın, bölümleri farklı kişiler anlatsın; ikinci ElevenLabs hesabı kullanılsın.
 **Yapılanlar:** 9 cümlelik metin ikinci hesapta eleven_v4 ile seslendirildi (yaklaşık 1.150 kredi): Ece açılış, problem ve kapanış; Aylin Aşama 1–3; Derya Aşama 4–5 ve sonuçlar. Sahne süreleri konuşmaya göre uzatıldı; uyarı anlarında konuşma yok, bipler kırmızı ekranın ilk karesinde (ölçüldü). Video: 1 dk 57 sn, 9,4 MB (sınır 3 dk / 10 MB), müzik yok, tarih yok.
