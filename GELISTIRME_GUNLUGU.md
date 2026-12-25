@@ -1,5 +1,10 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 14 — 25 Aralık 2026: Jüri videosuna üç sesli seslendirme
+**İstek:** Üç ElevenLabs sesinin (Ece, Aylin, Derya) üçü de kullanılsın, bölümleri farklı kişiler anlatsın; ikinci ElevenLabs hesabı kullanılsın.
+**Yapılanlar:** 9 cümlelik metin ikinci hesapta eleven_v4 ile seslendirildi (yaklaşık 1.150 kredi): Ece açılış, problem ve kapanış; Aylin Aşama 1–3; Derya Aşama 4–5 ve sonuçlar. Sahne süreleri konuşmaya göre uzatıldı; uyarı anlarında konuşma yok, bipler kırmızı ekranın ilk karesinde (ölçüldü). Video: 1 dk 57 sn, 9,4 MB (sınır 3 dk / 10 MB), müzik yok, tarih yok.
+**Değişen dosyalar:** jüri videosu (AniFrenTespiti.mp4). Kod değişmedi.
+
 ## Aşama 13 — 25 Aralık 2026: Uyarı sesi gecikmesi + jüri videosu düzeltmeleri
 **İstek:** Kırmızı ekran sesten önce geliyor, ses öncelikli olsun; videoda tarih olmasın, "nasıl çalışır" sahnesi çıksın, bipler kırmızı ekranla tam çakışsın, açılışta yazılımın gerçek trafikte gösterileceği belirtilsin; ElevenLabs ile öğrenci/çocuk sesi seslendirme (önce ses örneği).
 **Yapılanlar:**
