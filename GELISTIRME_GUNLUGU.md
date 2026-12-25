@@ -1,5 +1,14 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 12 — 25 Aralık 2026: Rapora aşama görselleri + jüri videosu
+**İstek:** Testlerin ekran görüntüleri aşama aşama rapora konsun; tüm videolarla kurallara uygun jüri videosu hazırlansın.
+**Yapılanlar:**
+- Rapora Şekil 5 (23 Aralık ham verisi: kutu alanı, kaçırılan kareler, fren lambası anı, yeni sürümün uyarısı) ve Şekil 6 (a: 24 Ara sabah yan şerit kilidi, b: 24 Ara akşam sağ şerit freni, c: 25 Ara doğru uyarı) eklendi. Rapor 18 sayfa.
+- Jüri videosu `AniFrenTespiti.mp4`: 1 dk 42 sn, 7,8 MB, 1280×720 (sınır 3 dk / 10 MB). Sahne sırası: başlık, problem, nasıl çalışır, Aşama 1–5 (ekran kaydı + yakınlaştırılmış kamera + açıklama), sonuçlar, kapanış. Ses: yalnız uygulamanın bip sesleri, müzik yok. Öğrenci/okul adı yok.
+- Tüm karelerde plakalar otomatik bulanıklaştırıldı (model tespitleri + ekrandaki kutular).
+**Değişen dosyalar:** rapor (Proje_Raporu.docx/.pdf), jüri videosu. Üretim betikleri çalışma ortamında (/home/claude/jvid: render.py, ortak.py, grafik.py). Uygulama kodu değişmedi.
+**Test:** Video kareleri ve ses (4 bip) kontrol edildi; rapor sayfaları görsel olarak kontrol edildi.
+
 ## Aşama 11 — 25 Aralık 2026: Saha doğrulaması (v10)
 **İstek:** "Sanırım çalıştı" — 137 sn sürüş ekran kaydı ve otomatik yüklenen veriler incelensin.
 **Yapılanlar:**

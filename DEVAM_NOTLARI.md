@@ -48,6 +48,7 @@ README.md, GELISTIRME_GUNLUGU.md ve bu dosyayı okuyun.
 - 25 Aralık saha uyarısı doğruydu ama lamba artışı eşiğe yakındı (0,026 / 0,015) ve öncesinde takip ~0,6 sn koptu (taban sıfırlandı). Yakın takipte kayıp toleransı (0,5 sn) ve taban sıfırlaması kontrollü denemelerde tekrar izlenmeli.
 
 ## Sonraki adımlar
+- Jüri videosu (AniFrenTespiti.mp4) hazır; kontrollü deneme görüntüleri gelince Aşama 6 sahnesi eklenip yeniden üretilebilir (3 dk / 10 MB sınırı, plakalar bulanık, müzik yok).
 0. Saha testinden sonra rapordaki kırmızı Tablo 6 ve Tablo 7 gerçek verilerle değiştirilmeli, H1–H4 sonuçları
    Sonuç ve Tartışma bölümüne yazılmalı. 2204-A son başvuru: 4 Ocak 2027, 17:30.
 1. Gerçek telefonda (Android + iPhone) kamera, kare hızı ve model yükleme süresini ölç.
