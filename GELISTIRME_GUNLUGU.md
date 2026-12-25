@@ -1,5 +1,13 @@
 # Geliştirme Günlüğü — Öndeki Araç Fren Tespiti
 
+## Aşama 16 — 25 Aralık 2026: Rapora gerçek saha sonuçları + kaynak kontrolü
+**İstek:** Saha testi sonuçları neden boş; gönderilen tüm video ve verilerle doldurulsun; kaynak linkleri denensin; raporda eksik kalmasın.
+**Yapılanlar:**
+- Google E-Tablolar'daki 6 gerçek sürüş oturumu (14,8 dk, 11.131 kare, ort. 12,6 kare/s) Tablo 7 olarak eklendi; 9 uyarının ekran kaydı/fotoğrafla sınıflandırması (1 doğru, 8 yanlış) ve sürümlere göre yanlış alarm/dk (0,92 → 0,34 → 0) Tablo 8 olarak eklendi; ekran kayıtlarının yeniden oynatma karşılaştırması metne yazıldı.
+- 3.6'ya gerçek trafik sürüşlerinin yöntemi, 3.8'e etik notu eklendi; kontrollü test tablosu Tablo 9 oldu (kırmızı örnek veri); Sonuç'a sahadan çıkan bulgular ve H1–H4 değerlendirmesi (kırmızı, örnek veriye dayalı uyarısıyla) eklendi; sınırlılıklar güncellendi; özet güncellendi (239 kelime). Rapor 20 sayfa.
+- Kaynaklar: 19 DOI'nin tamamı doi.org'da kayıtlı ve doğru adrese gidiyor; KGM 2024 PDF'i, WHO 2023 raporu, GitHub ve uygulama linkleri açılıyor. Linki olmayan 3 kaynağa link eklendi (Hayward 1972 → TRID, Lucas–Kanade 1981 → IJCAI PDF, Sandler 2018 → DOI).
+**Değişen dosyalar:** rapor.
+
 ## Aşama 15 — 25 Aralık 2026: "İki gerçek fren yakalandı" ifadesi kaldırıldı
 **İstek:** Videoda ve raporda "şu ana kadar iki gerçek freni doğru yakaladık" denmesin; videodaki "Şu ana kadar ölçülenler" bölümü kaldırılsın, doğrudan teşekküre geçilsin.
 **Yapılanlar:** Videodan sonuçlar sahnesi ve o cümlenin seslendirmesi çıkarıldı (1 dk 44 sn, 8,4 MB). Raporda özetteki "düzeltilmiş sürüm sonraki sürüşte öndeki aracın frenini sahada doğru uyarmıştır" ve Bölüm 5.4'teki "ikinci kez doğru yakalamış" cümleleri çıkarıldı (özet 229 kelime, 18 sayfa).
