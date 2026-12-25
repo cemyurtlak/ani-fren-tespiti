@@ -3,6 +3,7 @@
 ## Aşama 15 — 25 Aralık 2026: "İki gerçek fren yakalandı" ifadesi kaldırıldı
 **İstek:** Videoda ve raporda "şu ana kadar iki gerçek freni doğru yakaladık" denmesin; videodaki "Şu ana kadar ölçülenler" bölümü kaldırılsın, doğrudan teşekküre geçilsin.
 **Yapılanlar:** Videodan sonuçlar sahnesi ve o cümlenin seslendirmesi çıkarıldı (1 dk 44 sn, 8,4 MB). Raporda özetteki "düzeltilmiş sürüm sonraki sürüşte öndeki aracın frenini sahada doğru uyarmıştır" ve Bölüm 5.4'teki "ikinci kez doğru yakalamış" cümleleri çıkarıldı (özet 229 kelime, 18 sayfa).
+- Ek: son aşamadan sonraki boşluk kırpıldı; "İzlediğiniz için teşekkür ederiz" 1:37'de başlıyor (video 1 dk 42 sn, 8,3 MB).
 **Değişen dosyalar:** rapor, jüri videosu.
 
 ## Aşama 14 — 25 Aralık 2026: Jüri videosuna üç sesli seslendirme
